@@ -248,7 +248,7 @@ These planned controls are not represented as completed features.
 - Jest and Supertest have not yet been executed.
 - Some startup error checks were simulated.
 - Real application-generated 5xx cache behaviour was not directly tested.
-- Database integration and authentication remain pending.
+- Authentication remains pending. Database integration is recorded in Activity 04 (Section 12).
 - Developer-supplied 4xx messages and codes must never contain upstream sensitive information.
 - Restricted diagnostic logging requires maintenance as the application grows.
 - The current verification does not establish that the application is free from all security vulnerabilities.
@@ -257,7 +257,7 @@ These planned controls are not represented as completed features.
 
 | Activity | Planned Scope |
 |---|---|
-| Database integration | Schema validation, connection management and indexes |
+| Database integration (completed — see Section 12) | Schema validation, connection management and indexes |
 | Authentication | Security implementation and verification |
 | Application management | CRUD, ownership and business logic |
 | Frontend | Reusable components and accessibility |
@@ -270,6 +270,7 @@ Future activities will be recorded only after they are actually performed.
 - [Activity 01 — Initial Architecture Review](ai-evidence/activity-01-review.md)
 - [Activity 02 — Follow-up Review](ai-evidence/activity-02-followup-review.md)
 - [Activity 03 — Controlled Implementation](ai-evidence/activity-03-implementation.md)
+- [Activity 04 — Database Integration](ai-evidence/activity-04-database-integration.md)
 
 The evidence documents contain actual review material and structured summaries of AI-assisted activities.
 
@@ -280,3 +281,73 @@ AI tools assist the development process but do not replace engineering responsib
 The developer remains responsible for understanding the implementation, reviewing changes, verifying functionality, protecting sensitive information and accurately documenting results.
 
 This log will be updated throughout the project lifecycle.
+
+## 12. Activity 04 — Database Integration
+
+### Objective
+
+Implement the MongoDB connection, the User and Application data models and a database-aware server lifecycle for Stage 2.
+
+### CodeZero Contribution
+
+CodeZero submitted an implementation plan, which was approved in the panel, and then completed all seven plan tasks:
+
+- MongoDB URI validation in the environment configuration.
+- Connection management and explicit model initialization.
+- User and Application models with four database indexes.
+- Server startup order and graceful shutdown.
+
+### Engineering Decisions Accepted
+
+- Validate the MongoDB URI without ever exposing it, relying on the driver parser for syntax.
+- Reject repeated or conflicting security options and insecure TLS settings.
+- Require TLS for production database connections.
+- Isolate test databases: test mode never reads .env and requires a database name ending with _test.
+- Exclude the password hash from queries and serialization.
+- Build the indexes before the server accepts requests.
+- Shut down gracefully with a bounded timeout.
+
+### Corrections Requested During Plan Review
+
+- Use cue as the development database name.
+- Keep the _test restriction and require an explicit test URI.
+- Initialize the models explicitly before HTTP startup and handle index failures safely.
+- Note that atomic updates can bypass array validators.
+- Reject conflicting security options and rely on driver parsing.
+- Never read server/.env or connect to Atlas during verification.
+- Keep generated CodeZero task metadata out of the commit.
+
+The developer later decided to use a local MongoDB Community Server for development and to retain MongoDB Atlas for production.
+
+### Reported Activity Metrics
+
+- Implementation duration: 17 minutes 19 seconds.
+- Live verification duration: 5 minutes 13 seconds.
+- Plan tasks completed: 7 of 7.
+
+### Verification Outcomes
+
+| Verification | Result |
+|---|---|
+| Implementation checks, initial run | 184 passed, 4 failed |
+| Implementation checks, final run | 187 passed, 0 failed |
+| Live local database checks | 22 passed, 0 failed |
+
+Two of the initial failures were genuine implementation defects, which were corrected: unwanted dotenv startup output and a shutdown timer that could allow a hung shutdown to exit successfully. The remaining failures were incorrect assertions in the temporary verification script, one of which was converted to an informational observation.
+
+The live checks ran against MongoDB Community Server 8.0.40 using Mongoose 9.13.4, Zod 4.6.7 and Node.js 22.16.0. They confirmed the expected collections and indexes, rejection of a duplicate email by the unique index, persistence and cleanup of synthetic records, password hash exclusion, owner-scoped queries and planner use of the expected indexes.
+
+The verification scripts were temporary, stored outside the repository, and are not a persistent automated test suite.
+
+### Remaining Limitations
+
+- MongoDB Atlas production connectivity and TLS handshake are unverified.
+- Real signal delivery to a live backend is untested.
+- The health endpoint does not check database readiness.
+- Atomic array-size enforcement remains a future service-layer requirement.
+- Backend network binding must be reviewed before production deployment.
+- Local MongoDB is for loopback-only development.
+- Zod request validation begins in Stage 3.
+- The project is not represented as fully secure or production-ready.
+
+Evidence: [Activity 04 — Database Integration](ai-evidence/activity-04-database-integration.md)
