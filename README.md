@@ -12,11 +12,11 @@ Cue aims to provide a centralized workspace for managing the recruitment journey
 
 ## Project Status
 
-Under active development — **Stage 3 (authentication) complete.**
+Under active development — **Stages 4 and 5 (application and dashboard APIs) complete.**
 
 The React and Express foundations, centralized error handling, environment validation, MongoDB integration, the User and Application data models and the backend authentication API (registration, login, logout, current user, CSRF protection and rate limiting) are implemented and verified as described below.
 
-Application management, deadline tracking, the dashboard, frontend authentication and permanent automated tests are planned and **not yet implemented**.
+The backend now supports per-user application tracking, round notes, deadline alerts and dashboard statistics. Frontend integration and permanent automated tests remain planned.
 
 ## Features
 
@@ -28,14 +28,16 @@ Application management, deadline tracking, the dashboard, frontend authenticatio
 - Rate limiting for registration and login.
 - Validated MongoDB connection, data models and indexes.
 
-### Planned
-
 - Personalized application management.
 - Recruitment stage tracking.
 - Upcoming and overdue deadline identification.
 - Application search, filtering and sorting.
 - Recruitment round notes.
 - Application stage history.
+- Dashboard statistics and paginated results.
+
+### Planned
+
 - Responsive and accessible dashboard.
 - Frontend authentication screens.
 
@@ -212,7 +214,7 @@ Automated tests will use a separate, explicitly configured `cue_test` database.
 | POST | /api/auth/logout | No | Clear the browser's session cookies |
 | GET | /api/auth/me | Yes | Current user |
 
-The health endpoint reports that the API is running. It does not query the database. Application endpoints are planned and not yet implemented.
+The health endpoint reports that the API is running. It does not query the database. See the [application and dashboard API](docs/API.md) for all eight authenticated routes under `/api/applications` and `/api/dashboard`.
 
 ### Successful Response
 
@@ -269,9 +271,15 @@ The full contract, the CSRF design and the rules the frontend must follow are in
 - Rate limiting of registration and login with IPv6-safe keys.
 - Identical responses for an unknown email and a wrong password, and generic 500 responses for database failures.
 
-Database ownership enforcement for application data will be implemented in the next stage.
+Application queries use the authenticated owner. Missing and foreign records share a 404 response.
 
 ## Testing and Verification
+
+### Stages 4 and 5
+
+With Node 22, installed server dependencies and MongoDB on 127.0.0.1 port 27017, run `node server/verification/stage45-verify.mjs` from the repository root. The runner starts a temporary HTTP listener, generates test secrets, writes only to cue_test and checks cleanup independently. Keep development data stable during the read-only cue count comparison.
+
+Two successful runs each passed 342 checks. Concurrent outcomes can change the assertion count. Exact deadline boundaries use fixed-time MongoDB filters. Retry exhaustion uses simulated misses. See [API limits and consistency](docs/API.md#errors-and-consistency).
 
 The frontend ESLint checks and production build have passed.
 
@@ -359,10 +367,11 @@ Detailed activity records, decisions and limitations are available in the [CodeZ
 - [x] Initial security review and corrections
 - [x] MongoDB integration and data models (Stage 2)
 - [x] Secure authentication API (Stage 3)
-- [ ] Application management
-- [ ] Deadline tracking and stage history
+- [x] Application management
+- [x] Deadline tracking and stage history
+- [x] Dashboard API
 - [ ] Automated backend testing
-- [ ] Dashboard and responsive interface
+- [ ] Responsive dashboard interface
 - [ ] Full-stack integration (including frontend authentication)
 - [ ] Deployment and final documentation
 

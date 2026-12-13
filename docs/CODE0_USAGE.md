@@ -424,3 +424,11 @@ The developer reported generating the secrets locally with the documented PowerS
 - The project is not represented as fully secure or production-ready.
 
 Evidence: [Activity 05 — Authentication and Security](ai-evidence/activity-05-authentication.md)
+
+## 14. Activity 06 — Application management and dashboard
+
+Claude Code prepared the Stages 4 and 5 plan in CodeZero. The developer clarified retry guarantees, inactive deadlines and memory costs, approved the revised plan and created the verification directory. Code-Zero powered by Codex implemented the eight API routes and ran the local HTTP and MongoDB checks.
+
+Two completed runs passed 342 checks each. The verification helper now omits absent request bodies and the application service uses the current Mongoose return option. Cleanup was checked separately. Exact time boundaries and deterministic conflict tests have specific limitations described in the report.
+
+See [Activity 06 evidence and transcripts](ai-evidence/activity-06-application-management.md) and the [API reference](API.md).

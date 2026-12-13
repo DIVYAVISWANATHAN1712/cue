@@ -21,16 +21,22 @@ const buildMessage = (error) => {
   return messages.join(" ").slice(0, MAX_MESSAGE_LENGTH);
 };
 
-// Validates and normalizes req.body with a Zod schema. Invalid input becomes
+// Validates and normalizes request data with a Zod schema. Invalid input becomes
 // a 400 through the centralized error handler.
-const validate = (schema) => (req, res, next) => {
-  const result = schema.safeParse(req.body);
+const validate = (schema, source = "body") => (req, res, next) => {
+  const result = schema.safeParse(req[source]);
 
   if (!result.success) {
     return next(new AppError(buildMessage(result.error), 400, "VALIDATION_ERROR"));
   }
 
-  req.body = result.data;
+  if (source === "body") {
+    req.body = result.data;
+  } else {
+    // Express 5 exposes query through a getter.
+    req.validated ??= {};
+    req.validated[source] = result.data;
+  }
 
   return next();
 };

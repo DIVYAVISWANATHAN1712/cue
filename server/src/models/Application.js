@@ -14,14 +14,21 @@ export const EMPLOYMENT_TYPES = Object.freeze(["Internship", "Full-time"]);
 // validate() only. Atomic update operators such as $push and $addToSet bypass
 // array-level validators, so the service layer must also enforce these limits
 // when it adds notes or stage history entries.
-const MAX_EMBEDDED_ITEMS = 100;
+export const MAX_EMBEDDED_ITEMS = 100;
+export const FIELD_LIMITS = Object.freeze({
+  company: 120,
+  role: 120,
+  compensation: 100,
+  applicationUrl: 2048,
+  note: 2000,
+});
 
 const maxEmbeddedItems = {
   validator: (items) => items.length <= MAX_EMBEDDED_ITEMS,
   message: `A maximum of ${MAX_EMBEDDED_ITEMS} items is allowed.`,
 };
 
-const isHttpUrl = (value) => {
+export const isHttpUrl = (value) => {
   if (!/^https?:\/\//i.test(value)) {
     return false;
   }
@@ -41,7 +48,7 @@ const noteSchema = new mongoose.Schema(
       type: String,
       required: [true, "Note content is required."],
       trim: true,
-      maxlength: [2000, "Note content must be at most 2000 characters."],
+      maxlength: [FIELD_LIMITS.note, "Note content must be at most 2000 characters."],
     },
   },
   // Each note gets its own generated _id and a creation timestamp
@@ -84,13 +91,13 @@ const applicationSchema = new mongoose.Schema(
       type: String,
       required: [true, "Company is required."],
       trim: true,
-      maxlength: [120, "Company must be at most 120 characters."],
+      maxlength: [FIELD_LIMITS.company, "Company must be at most 120 characters."],
     },
     role: {
       type: String,
       required: [true, "Role is required."],
       trim: true,
-      maxlength: [120, "Role must be at most 120 characters."],
+      maxlength: [FIELD_LIMITS.role, "Role must be at most 120 characters."],
     },
     employmentType: {
       type: String,
@@ -103,13 +110,13 @@ const applicationSchema = new mongoose.Schema(
     compensation: {
       type: String,
       trim: true,
-      maxlength: [100, "Compensation must be at most 100 characters."],
+      maxlength: [FIELD_LIMITS.compensation, "Compensation must be at most 100 characters."],
       default: "",
     },
     applicationUrl: {
       type: String,
       trim: true,
-      maxlength: [2048, "Application URL must be at most 2048 characters."],
+      maxlength: [FIELD_LIMITS.applicationUrl, "Application URL must be at most 2048 characters."],
       default: "",
       validate: {
         validator: (value) => value === "" || isHttpUrl(value),
