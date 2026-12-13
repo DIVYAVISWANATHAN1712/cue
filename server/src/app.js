@@ -1,12 +1,15 @@
 
 import express from "express";
+import cookieParser from "cookie-parser";
 import cors from "cors";
 import helmet from "helmet";
 import env from "./config/env.js";
 
 
+import { csrfProtection } from "./middleware/csrf.js";
 import notFound from "./middleware/notFound.js";
 import errorHandler from "./middleware/errorHandler.js";
+import authRoutes from "./routes/authRoutes.js";
 
 const app = express();
 
@@ -30,8 +33,15 @@ app.use("/api", (req, res, next) => {
   next();
 });
 
+// Read cookies (the session and CSRF cookies)
+app.use(cookieParser());
+
 // Parse JSON requests with a reasonable size limit
 app.use(express.json({ limit: "100kb" }));
+
+// CSRF protection for every state-changing request under /api, so routes added
+// later are protected by default
+app.use("/api", csrfProtection);
 
 // API health check
 app.get("/api/health", (req, res) => {
@@ -43,6 +53,9 @@ app.get("/api/health", (req, res) => {
     },
   });
 });
+
+// Authentication endpoints
+app.use("/api/auth", authRoutes);
 
 // Handle unknown routes
 app.use(notFound);

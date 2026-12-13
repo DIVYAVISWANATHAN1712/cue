@@ -12,15 +12,24 @@ Cue aims to provide a centralized workspace for managing the recruitment journey
 
 ## Project Status
 
-Under active development — **Stage 2 (database foundation) complete.**
+Under active development — **Stage 3 (authentication) complete.**
 
-The React and Express foundations, centralized error handling, environment validation, MongoDB connection management, the User and Application data models and the server startup lifecycle are implemented and verified as described below.
+The React and Express foundations, centralized error handling, environment validation, MongoDB integration, the User and Application data models and the backend authentication API (registration, login, logout, current user, CSRF protection and rate limiting) are implemented and verified as described below.
 
-Authentication, application management, deadline tracking, the dashboard and automated tests are planned and **not yet implemented**.
+Application management, deadline tracking, the dashboard, frontend authentication and permanent automated tests are planned and **not yet implemented**.
 
-## Planned Features
+## Features
 
-- Secure user registration and authentication.
+### Implemented (backend)
+
+- Secure user registration, login and logout.
+- Password hashing with bcrypt and HTTP-only cookie sessions.
+- CSRF protection for state-changing requests.
+- Rate limiting for registration and login.
+- Validated MongoDB connection, data models and indexes.
+
+### Planned
+
 - Personalized application management.
 - Recruitment stage tracking.
 - Upcoming and overdue deadline identification.
@@ -28,6 +37,7 @@ Authentication, application management, deadline tracking, the dashboard and aut
 - Recruitment round notes.
 - Application stage history.
 - Responsive and accessible dashboard.
+- Frontend authentication screens.
 
 ## Technology Stack
 
@@ -38,11 +48,14 @@ Authentication, application management, deadline tracking, the dashboard and aut
 | Backend | Node.js, Express |
 | Database | MongoDB — local Community Server for development, MongoDB Atlas for production |
 | ODM | Mongoose |
-| Authentication | JWT, bcrypt (planned) |
-| Validation | Zod (installed; request validation begins in Stage 3) |
+| Authentication | bcrypt, JSON Web Tokens (HS256) in HTTP-only cookies |
+| Security | Signed double-submit CSRF tokens, express-rate-limit, Helmet |
+| Validation | Zod |
 | Testing | Jest, Supertest (planned) |
 | Version Control | Git, GitHub |
 | AI Development Tools | CodeZero, ChatGPT |
+
+Authentication dependencies: `bcrypt`, `jsonwebtoken`, `cookie-parser` and `express-rate-limit`. CSRF tokens use Node's built-in `crypto` module.
 
 ## Project Structure
 
@@ -54,15 +67,20 @@ Authentication, application management, deadline tracking, the dashboard and aut
     ├── server/
     │   ├── src/
     │   │   ├── config/
+    │   │   ├── controllers/
     │   │   ├── middleware/
     │   │   ├── models/
+    │   │   ├── routes/
+    │   │   ├── services/
     │   │   ├── utils/
+    │   │   ├── validators/
     │   │   ├── app.js
     │   │   └── server.js
     │   ├── .env.example
     │   └── package.json
     ├── docs/
     │   ├── ai-evidence/
+    │   ├── AUTHENTICATION.md
     │   └── CODE0_USAGE.md
     ├── .gitignore
     └── README.md
@@ -76,7 +94,7 @@ Authentication, application management, deadline tracking, the dashboard and aut
 - Git
 - MongoDB Community Server, installed locally
 
-The current foundation has been verified using Node.js v22.16.0 and MongoDB Community Server 8.0.40 on Windows.
+The current backend has been verified using Node.js v22.16.0 and MongoDB Community Server 8.0.40 on Windows.
 
 ### Local MongoDB
 
@@ -102,14 +120,22 @@ From the project root:
 
 The `if` check prevents an existing `.env` file from being overwritten.
 
-`.env.example` contains a MongoDB Atlas placeholder, which is rejected at startup if left unchanged. For local development, set the following values in `.env`:
+`.env.example` contains placeholders, which are rejected at startup if left unchanged. For local development, set the following values in `.env`:
 
     PORT=5000
     NODE_ENV=development
     CLIENT_URL=http://localhost:5173
     MONGODB_URI=mongodb://127.0.0.1:27017/cue
 
-Start the backend:
+### Authentication Secrets
+
+The backend will not start without two independent secrets, `JWT_SECRET` and `CSRF_SECRET`. Create them with the command below rather than typing your own, because startup checks cannot prove that a value is random.
+
+Run this single line in PowerShell **from the `server` folder**. It appends both secrets to `.env` without displaying them, uses the operating system's cryptographic random number generator, and does nothing if either secret already exists:
+
+    if (Select-String -Path .env -Pattern '^\s*(JWT_SECRET|CSRF_SECRET)\s*=' -Quiet) { Write-Host 'JWT_SECRET or CSRF_SECRET already exists in .env. Nothing was changed.' } else { $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create(); $new = { $b = New-Object byte[] 32; $rng.GetBytes($b); ([System.BitConverter]::ToString($b) -replace '-', '').ToLower() }; Add-Content -Path .env -Encoding ascii -Value @('', '# Authentication secrets (generated locally; never commit)', ('JWT_SECRET=' + (& $new)), ('CSRF_SECRET=' + (& $new))); $rng.Dispose(); Write-Host 'JWT_SECRET and CSRF_SECRET were appended to .env. Values are not displayed.' }
+
+Never commit `.env`. Start the backend afterwards:
 
     npm run dev
 
@@ -125,7 +151,7 @@ Open a separate terminal from the project root:
 
 Frontend URL: http://localhost:5173
 
-The frontend currently contains the initial React and Vite scaffold.
+The frontend currently contains the initial React and Vite scaffold. It is not yet connected to the authentication API.
 
 ## Environment Configuration
 
@@ -135,18 +161,20 @@ The frontend currently contains the initial React and Vite scaffold.
 - Production requires an HTTPS client origin.
 - MONGODB_URI must be a `mongodb://` or `mongodb+srv://` connection string with an explicit database name.
 - Repeated or conflicting security options, `tls=false` and the insecure TLS options are rejected.
-- Connection strings are never included in error messages or logs.
+- JWT_SECRET and CSRF_SECRET must each decode to at least 32 bytes (hex or unpadded base64url) and must be different from each other, even if written in different encodings.
+- Sessions last a fixed 24 hours. The lifetime is not configurable.
+- Connection strings and secrets are never included in error messages or logs.
 - Never commit secret environment files.
 
 ### Production
 
-Production is intended to use MongoDB Atlas. Credentials must be supplied securely through environment variables. A production `mongodb://` string must enable TLS, and `mongodb+srv://` implies TLS.
+Production is intended to use MongoDB Atlas. Credentials and secrets must be supplied securely through environment variables. A production `mongodb://` string must enable TLS, and `mongodb+srv://` implies TLS. Behind a reverse proxy, Express `trust proxy` must be configured with the exact number of trusted proxy hops before deployment (see [docs/AUTHENTICATION.md](docs/AUTHENTICATION.md)).
 
 ### Automated Tests
 
 Automated tests will use a separate, explicitly configured `cue_test` database.
 
-- In test mode (`NODE_ENV=test`) the `.env` file is never read, so development credentials cannot be used by accident.
+- In test mode (`NODE_ENV=test`) the `.env` file is never read, so development credentials cannot be used by accident. Tests must supply their own synthetic secrets through the process environment.
 - The test database name must end with `_test`.
 - A database name ending with `_test` is rejected in every other mode.
 
@@ -159,7 +187,7 @@ Automated tests will use a separate, explicitly configured `cue_test` database.
 | User | name, email (trimmed, lowercase), passwordHash, createdAt, updatedAt |
 | Application | userId, company, role, employmentType, compensation, applicationUrl, applicationDate, deadline, stage, notes, stageHistory, createdAt, updatedAt |
 
-- `passwordHash` is excluded from normal queries and from serialized users. It must look like a bcrypt hash. Password hashing is not yet implemented.
+- `passwordHash` is excluded from normal queries and from serialized users. It must look like a bcrypt hash.
 - Recruitment stages: Applied, Assessment, Interview, Offer and Rejected.
 - Employment types: Internship and Full-time.
 - Notes and stage history are embedded arrays limited to 100 entries each.
@@ -175,11 +203,16 @@ Automated tests will use a separate, explicitly configured `cue_test` database.
 
 ## Current API
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | /api/health | API health verification |
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| GET | /api/health | No | API health verification |
+| GET | /api/auth/csrf | No | Issue (or recover) a CSRF token |
+| POST | /api/auth/register | No | Create an account and start a session |
+| POST | /api/auth/login | No | Start a session |
+| POST | /api/auth/logout | No | Clear the browser's session cookies |
+| GET | /api/auth/me | Yes | Current user |
 
-The health endpoint reports that the API is running. It does not query the database.
+The health endpoint reports that the API is running. It does not query the database. Application endpoints are planned and not yet implemented.
 
 ### Successful Response
 
@@ -201,6 +234,17 @@ The health endpoint reports that the API is running. It does not query the datab
       }
     }
 
+## Authentication
+
+- Registration and login return the sanitized user and set an **HTTP-only session cookie** (`cue_session`). The JWT is never returned in a response body or stored in browser storage.
+- Cookies use `SameSite=Strict`, are limited to `/api` and are `Secure` in production. The frontend must therefore reach the API same-origin through a proxy.
+- Every `POST`, `PUT`, `PATCH` and `DELETE` request under `/api` must come from the configured client origin and carry an `X-CSRF-Token` header obtained from `GET /api/auth/csrf`. Browsers keep the matching `cue_csrf` cookie automatically. Requests without a valid token receive HTTP 403.
+- Passwords need at least 12 characters (maximum 72 bytes), are never trimmed or truncated, and are hashed with bcrypt (work factor 12).
+- Registration is limited to 10 requests per hour per address. Login allows 10 failed attempts per 15 minutes per address and email, and 50 per address.
+- Logging out clears the browser's cookies. It does not revoke a token that was already copied, which stays valid until it expires.
+
+The full contract, the CSRF design and the rules the frontend must follow are in [docs/AUTHENTICATION.md](docs/AUTHENTICATION.md).
+
 ## Implemented Security Controls
 
 - Helmet security headers.
@@ -218,8 +262,14 @@ The health endpoint reports that the API is running. It does not query the datab
 - API cache protection.
 - Graceful shutdown with a bounded timeout.
 - Git exclusion of secret environment files.
+- bcrypt password hashing and strict request validation with Zod.
+- Startup validation of the JWT and CSRF secrets, which are never printed or logged.
+- HTTP-only, SameSite=Strict session cookies with a fixed 24-hour lifetime.
+- Signed double-submit CSRF protection bound to the session, plus an Origin check.
+- Rate limiting of registration and login with IPv6-safe keys.
+- Identical responses for an unknown email and a wrong password, and generic 500 responses for database failures.
 
-Authentication and database authorization controls will be implemented in subsequent stages.
+Database ownership enforcement for application data will be implemented in the next stage.
 
 ## Testing and Verification
 
@@ -257,17 +307,37 @@ The initial failures were two implementation defects, which were corrected, and 
 
 The live checks were run against local MongoDB Community Server 8.0.40 and covered the collections and indexes, the unique email index, persistence of notes and stage history, password hash exclusion, owner-scoped queries, query planner index usage and removal of the synthetic test records.
 
+### Stage 3 Verification
+
+Stage 3 was also verified with temporary scripts kept outside the repository, not with a persistent automated test suite.
+
+| Verification | Result |
+|---|---|
+| Implementation checks (real HTTP, bcrypt and the isolated `cue_test` database) | 278 passed, 0 failed, run twice |
+| Live acceptance checks against the running backend | 18 passed, 0 failed |
+
+The implementation checks covered registration, login, logout, current-user lookup, input validation, duplicate and concurrent registration, the JWT, CSRF and Origin rules, rate limiting, cookie attributes and secret handling. Synthetic test users were removed afterwards, and the development `cue` database was not written to.
+
+The live acceptance checks were read-only requests to the running backend (health, unauthenticated `/api/auth/me`, CSRF issuance and cookie attributes, unknown route, cache headers, and a scan of the responses for tokens, hashes, secrets and stack traces).
+
+Two checks were simulated: the unique-index duplicate-key branch of a registration race, and the production cookie attributes (checked over plain HTTP). In a limited local measurement, median login times were 251 ms for a wrong password and 249 ms for an unknown email. That does not prove resistance to timing analysis.
+
 Persistent automated backend tests using Jest and Supertest are planned.
 
 ## Current Limitations
 
-- MongoDB Atlas production connectivity and the TLS handshake have not been verified.
+- MongoDB Atlas production connectivity, TLS and authentication have not been verified.
+- Real HTTPS, reverse-proxy behavior and real IPv6 sockets have not been tested.
+- Browser authentication has not been tested because the frontend is not yet integrated.
+- Logout does not revoke a stolen JWT. It stays valid until it expires (at most 24 hours).
+- Rate limiting is in-memory and single-process, and `trust proxy` must be configured for production.
+- Registration reveals whether an email is already registered.
+- Startup checks cannot prove that a secret is random, so secrets must be created with the documented command.
 - Signal delivery to a live backend has not been tested. Graceful shutdown was verified against a stubbed database module.
 - The health endpoint does not check database readiness.
 - Array size limits for notes and stage history are enforced on save only. Atomic updates must be limited in the service layer, which has not been implemented.
 - The backend listens on all network interfaces. Its binding should be reviewed before production deployment.
 - The local MongoDB service is for loopback-only development.
-- Zod is installed, but request validation begins in Stage 3.
 - No persistent automated tests exist yet.
 
 The project has not been assessed as fully secure or production-ready.
@@ -288,12 +358,12 @@ Detailed activity records, decisions and limitations are available in the [CodeZ
 - [x] Environment configuration validation
 - [x] Initial security review and corrections
 - [x] MongoDB integration and data models (Stage 2)
-- [ ] Secure authentication
+- [x] Secure authentication API (Stage 3)
 - [ ] Application management
 - [ ] Deadline tracking and stage history
 - [ ] Automated backend testing
 - [ ] Dashboard and responsive interface
-- [ ] Full-stack integration
+- [ ] Full-stack integration (including frontend authentication)
 - [ ] Deployment and final documentation
 
 ## Developer

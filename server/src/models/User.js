@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Exported so request validation normalizes email exactly like the model
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // bcrypt hashes are exactly 60 characters, so a plaintext password cannot be
 // stored by mistake. No hashing is implemented in this stage.

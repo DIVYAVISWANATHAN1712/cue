@@ -238,7 +238,7 @@ The project foundation includes:
 - API cache protection.
 - Git exclusion of secret environment files.
 
-Authentication, CSRF protection, database ownership enforcement and rate limiting are planned for their respective implementation stages.
+Authentication, CSRF protection and rate limiting are recorded in Activity 05 (Section 13). Database ownership enforcement is planned for its implementation stage.
 
 These planned controls are not represented as completed features.
 
@@ -248,7 +248,7 @@ These planned controls are not represented as completed features.
 - Jest and Supertest have not yet been executed.
 - Some startup error checks were simulated.
 - Real application-generated 5xx cache behaviour was not directly tested.
-- Authentication remains pending. Database integration is recorded in Activity 04 (Section 12).
+- Database integration is recorded in Activity 04 (Section 12) and authentication in Activity 05 (Section 13). Browser authentication integration remains pending.
 - Developer-supplied 4xx messages and codes must never contain upstream sensitive information.
 - Restricted diagnostic logging requires maintenance as the application grows.
 - The current verification does not establish that the application is free from all security vulnerabilities.
@@ -258,7 +258,7 @@ These planned controls are not represented as completed features.
 | Activity | Planned Scope |
 |---|---|
 | Database integration (completed — see Section 12) | Schema validation, connection management and indexes |
-| Authentication | Security implementation and verification |
+| Authentication (completed — see Section 13) | Security implementation and verification |
 | Application management | CRUD, ownership and business logic |
 | Frontend | Reusable components and accessibility |
 | Testing | Regression coverage and focused refactoring |
@@ -271,6 +271,7 @@ Future activities will be recorded only after they are actually performed.
 - [Activity 02 — Follow-up Review](ai-evidence/activity-02-followup-review.md)
 - [Activity 03 — Controlled Implementation](ai-evidence/activity-03-implementation.md)
 - [Activity 04 — Database Integration](ai-evidence/activity-04-database-integration.md)
+- [Activity 05 — Authentication and Security](ai-evidence/activity-05-authentication.md) (with preserved prompts and reports in [ai-evidence/transcripts](ai-evidence/transcripts/))
 
 The evidence documents contain actual review material and structured summaries of AI-assisted activities.
 
@@ -351,3 +352,75 @@ The verification scripts were temporary, stored outside the repository, and are 
 - The project is not represented as fully secure or production-ready.
 
 Evidence: [Activity 04 — Database Integration](ai-evidence/activity-04-database-integration.md)
+
+## 13. Activity 05 — Authentication and Security
+
+### Objective and Scope
+
+Implement the Stage 3 backend authentication module: registration, login, logout, current-user lookup and CSRF token issuance, with HTTP-only cookie sessions, CSRF protection and rate limiting. Application CRUD, the frontend, Atlas and Git commits were out of scope. The baseline was commit 87b8898.
+
+### CodeZero Contribution
+
+CodeZero inspected the existing source, submitted an implementation plan, and after approval in the panel completed all eight plan tasks:
+
+- Four dependencies: bcrypt, jsonwebtoken, cookie-parser and express-rate-limit.
+- Validation of two new secrets (JWT_SECRET and CSRF_SECRET).
+- Token and cookie utilities, strict Zod validators and an authentication service.
+- CSRF, authentication and rate-limiting middleware.
+- Controller, routes, application wiring and docs/AUTHENTICATION.md.
+
+### Developer-Directed Review
+
+The developer reviewed the plan before approving it and required five refinements, which were incorporated into the plan:
+
+1. Use express-rate-limit's IPv6-safe key generation for custom rate-limit keys.
+2. Validate the secrets by decoded byte length, reject malformed encodings and reject identical underlying bytes across encodings, and document that format checks cannot prove randomness.
+3. Let GET /api/auth/csrf recover from expired, malformed or tampered sessions so the browser is never stuck.
+4. Document that the frontend retries only an explicit CSRF rejection, once, and never retries other 403 responses or uncertain mutations.
+5. Keep invalid credentials and missing users distinct from database failures, which must become safe 500 responses.
+
+### Engineering Decisions Accepted
+
+- bcrypt work factor 12, passwords of 12 characters to 72 bytes, never trimmed or truncated.
+- HS256 JWT in an HTTP-only, SameSite=Strict cookie limited to /api, with a fixed 24-hour lifetime.
+- Signed double-submit CSRF tokens bound to the session id, plus an Origin check (Referer only as a fallback) on every unsafe method under /api.
+- Rate limits: registration 10 per hour per address; login 10 failed per 15 minutes per address and email, and 50 per address.
+- No trust proxy, and no server-side session store or token blacklist.
+
+### Implementation Defects and Corrections
+
+- The default import of express-rate-limit is deprecated and printed a warning. It was replaced with the named export.
+- A wrong-type email reported "Email is required." The validator messages now distinguish a missing field from a wrong type.
+- One failed assertion in the temporary script was an incorrect expectation (a 64-character string containing one "g" is valid base64url and is correctly accepted), not an implementation defect. The test was corrected.
+- Documentation review found one overclaim in docs/AUTHENTICATION.md, which said response times do not reveal whether an account exists. It now states that timing differences are reduced but not proven removed.
+
+### Verification Outcomes
+
+| Verification | Result |
+|---|---|
+| Temporary implementation checks, first run | 276 passed, 1 failed (incorrect expectation) |
+| Temporary implementation checks, final runs | 278 passed, 0 failed, run twice |
+| Live acceptance checks on the running backend | 18 passed, 0 failed |
+
+The implementation checks used real HTTP requests, real bcrypt and the isolated local cue_test database, with synthetic secrets and credentials. The development cue database was not written to. Synthetic test users were removed and an independent query confirmed that none remained.
+
+Two checks were simulated: the duplicate-key branch of a registration race, and the production cookie attributes, which were checked over plain HTTP. Reported median login times were 251 ms for a wrong password and 249 ms for an unknown email. These timings do not prove complete resistance to timing side channels.
+
+The verification scripts were temporary, stored outside the repository, and are not a permanent automated test suite. The permanent Jest and Supertest suite remains planned for Stage 6.
+
+### Developer-Confirmed Setup and Live Acceptance
+
+The developer reported generating the secrets locally with the documented PowerShell command, restarting the backend and confirming a successful start. CodeZero did not read server/.env. A later read-only check of the running backend passed all 18 checks: the health endpoint, an unauthenticated /api/auth/me returning 401, CSRF issuance with the expected cookie attributes, an unknown route returning 404, no-store cache headers, and no tokens, hashes, secrets or stack traces in any response.
+
+### Remaining Limitations
+
+- Stateless JWT logout does not revoke a stolen token.
+- Rate limiting is in-memory and single-process.
+- Registration reveals whether an email address is registered.
+- Real HTTPS, reverse-proxy behaviour and real IPv6 sockets are untested.
+- Atlas production authentication is untested.
+- Browser authentication integration is pending.
+- Format checks cannot prove that a secret is random.
+- The project is not represented as fully secure or production-ready.
+
+Evidence: [Activity 05 — Authentication and Security](ai-evidence/activity-05-authentication.md)
