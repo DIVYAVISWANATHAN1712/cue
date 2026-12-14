@@ -12,11 +12,11 @@ Cue aims to provide a centralized workspace for managing the recruitment journey
 
 ## Project Status
 
-Under active development — **Stages 4 and 5 (application and dashboard APIs) complete.**
+Under active development — **Stage 6 (permanent automated backend tests) complete.**
 
 The React and Express foundations, centralized error handling, environment validation, MongoDB integration, the User and Application data models and the backend authentication API (registration, login, logout, current user, CSRF protection and rate limiting) are implemented and verified as described below.
 
-The backend now supports per-user application tracking, round notes, deadline alerts and dashboard statistics. Frontend integration and permanent automated tests remain planned.
+The backend supports per-user application tracking, round notes, deadline alerts and dashboard statistics, and has a permanent Jest and Supertest suite (27 tests) that runs against the isolated `cue_test` database. The frontend is not yet connected, and the suite does not cover it.
 
 ## Features
 
@@ -35,6 +35,7 @@ The backend now supports per-user application tracking, round notes, deadline al
 - Recruitment round notes.
 - Application stage history.
 - Dashboard statistics and paginated results.
+- Permanent automated backend tests (Jest and Supertest).
 
 ### Planned
 
@@ -53,7 +54,7 @@ The backend now supports per-user application tracking, round notes, deadline al
 | Authentication | bcrypt, JSON Web Tokens (HS256) in HTTP-only cookies |
 | Security | Signed double-submit CSRF tokens, express-rate-limit, Helmet |
 | Validation | Zod |
-| Testing | Jest, Supertest (planned) |
+| Testing | Jest 30 and Supertest 7 (backend); frontend tests planned |
 | Version Control | Git, GitHub |
 | AI Development Tools | CodeZero, ChatGPT |
 
@@ -78,12 +79,17 @@ Authentication dependencies: `bcrypt`, `jsonwebtoken`, `cookie-parser` and `expr
     │   │   ├── validators/
     │   │   ├── app.js
     │   │   └── server.js
+    │   ├── jest.config.js
+    │   ├── tests/
+    │   ├── verification/
     │   ├── .env.example
     │   └── package.json
     ├── docs/
     │   ├── ai-evidence/
+    │   ├── API.md
     │   ├── AUTHENTICATION.md
-    │   └── CODE0_USAGE.md
+    │   ├── CODE0_USAGE.md
+    │   └── TEST_REPORT.md
     ├── .gitignore
     └── README.md
 
@@ -174,11 +180,21 @@ Production is intended to use MongoDB Atlas. Credentials and secrets must be sup
 
 ### Automated Tests
 
-Automated tests will use a separate, explicitly configured `cue_test` database.
+The permanent backend tests use a separate, explicitly configured `cue_test` database.
 
 - In test mode (`NODE_ENV=test`) the `.env` file is never read, so development credentials cannot be used by accident. Tests must supply their own synthetic secrets through the process environment.
 - The test database name must end with `_test`.
 - A database name ending with `_test` is rejected in every other mode.
+
+### Running the Backend Tests
+
+With Node 22, installed server dependencies and MongoDB listening on 127.0.0.1:27017, run from the `server` folder. No `.env` file is needed or read:
+
+    npm test
+    npm run test:coverage
+    npm test -- --detectOpenHandles
+
+The tests use real HTTP requests (Supertest) and the real `cue_test` database, create unique synthetic users, remove them afterwards and verify the removal through a second connection. They refuse to run against any other database. Do not write to the development `cue` database while they run, because the suites compare its document counts before and after. See [docs/TEST_REPORT.md](docs/TEST_REPORT.md) for safeguards, results, coverage and gaps.
 
 ## Database
 
@@ -330,7 +346,20 @@ The live acceptance checks were read-only requests to the running backend (healt
 
 Two checks were simulated: the unique-index duplicate-key branch of a registration race, and the production cookie attributes (checked over plain HTTP). In a limited local measurement, median login times were 251 ms for a wrong password and 249 ms for an unknown email. That does not prove resistance to timing analysis.
 
-Persistent automated backend tests using Jest and Supertest are planned.
+### Stage 6 Verification
+
+Stage 6 added a permanent automated backend suite. It is smaller than the earlier temporary scripts (27 tests, against 342 checks in the Stage 4 and 5 script) and does not reproduce all of their checks. The Stage 4 and 5 script remains in `server/verification/`, and the Stage 2 and 3 scripts were never stored in the repository.
+
+| Verification | Result |
+|---|---|
+| Full suite (7 suites, 27 tests), run by the developer | Passed in five separate runs |
+| Runs with `--detectOpenHandles` (two of the five) | Both exited normally, no open handles reported |
+| Statement and line coverage | 81.98 % |
+| Branch coverage | 75.69 % |
+| Function coverage | 94.11 % |
+| Independent read-only check of `cue_test` and `cue` after the runs | 0 synthetic users, 0 leftover applications, 0 orphans |
+
+The percentages come from the V8 provider, count blank and comment lines, and are indicative only. No coverage threshold is enforced. The runs were executed by the developer, and the independent database check was executed by CodeZero. The suite covers the backend only: process startup, the database wrapper, `GET /api/health`, the unknown-route 404 and the environment-failure paths are not asserted by it. Simulated failures and retry exhaustion cannot prove database atomicity. See [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
 ## Current Limitations
 
@@ -346,7 +375,7 @@ Persistent automated backend tests using Jest and Supertest are planned.
 - Array size limits for notes and stage history are enforced on save only. Atomic updates must be limited in the service layer, which has not been implemented.
 - The backend listens on all network interfaces. Its binding should be reviewed before production deployment.
 - The local MongoDB service is for loopback-only development.
-- No persistent automated tests exist yet.
+- The permanent test suite covers the backend only. It does not assert the health endpoint, the unknown-route 404, process startup or the environment-failure paths, and it has not been run against Atlas, over HTTPS or in a browser.
 
 The project has not been assessed as fully secure or production-ready.
 
@@ -370,7 +399,7 @@ Detailed activity records, decisions and limitations are available in the [CodeZ
 - [x] Application management
 - [x] Deadline tracking and stage history
 - [x] Dashboard API
-- [ ] Automated backend testing
+- [x] Automated backend testing (Stage 6)
 - [ ] Responsive dashboard interface
 - [ ] Full-stack integration (including frontend authentication)
 - [ ] Deployment and final documentation

@@ -244,8 +244,8 @@ These planned controls are not represented as completed features.
 
 ## 8. Known Limitations
 
-- Persistent automated tests have not yet been implemented.
-- Jest and Supertest have not yet been executed.
+- A permanent backend test suite now exists (Activity 07, Section 15). It does not cover the frontend or several startup and error paths.
+- The Jest and Supertest runs were executed by the developer and recorded by CodeZero. They are described in docs/TEST_REPORT.md.
 - Some startup error checks were simulated.
 - Real application-generated 5xx cache behaviour was not directly tested.
 - Database integration is recorded in Activity 04 (Section 12) and authentication in Activity 05 (Section 13). Browser authentication integration remains pending.
@@ -261,7 +261,7 @@ These planned controls are not represented as completed features.
 | Authentication (completed — see Section 13) | Security implementation and verification |
 | Application management | CRUD, ownership and business logic |
 | Frontend | Reusable components and accessibility |
-| Testing | Regression coverage and focused refactoring |
+| Testing (backend suite completed — see Section 15) | Regression coverage and focused refactoring |
 
 Future activities will be recorded only after they are actually performed.
 
@@ -272,6 +272,8 @@ Future activities will be recorded only after they are actually performed.
 - [Activity 03 — Controlled Implementation](ai-evidence/activity-03-implementation.md)
 - [Activity 04 — Database Integration](ai-evidence/activity-04-database-integration.md)
 - [Activity 05 — Authentication and Security](ai-evidence/activity-05-authentication.md) (with preserved prompts and reports in [ai-evidence/transcripts](ai-evidence/transcripts/))
+- [Activity 06 — Application Management and Dashboard](ai-evidence/activity-06-application-management.md)
+- [Activity 07 — Automated Backend Testing](ai-evidence/activity-07-automated-testing.md) and the [test report](TEST_REPORT.md)
 
 The evidence documents contain actual review material and structured summaries of AI-assisted activities.
 
@@ -432,3 +434,45 @@ Claude Code prepared the Stages 4 and 5 plan in CodeZero. The developer clarifie
 Two completed runs passed 342 checks each. The verification helper now omits absent request bodies and the application service uses the current Mongoose return option. Cleanup was checked separately. Exact time boundaries and deterministic conflict tests have specific limitations described in the report.
 
 See [Activity 06 evidence and transcripts](ai-evidence/activity-06-application-management.md) and the [API reference](API.md).
+
+## 15. Activity 07 — Automated backend testing
+
+### Objective and attribution
+
+Give the backend a permanent, repeatable Jest and Supertest suite that runs against the isolated `cue_test` database, without changing production code.
+
+The developer specified and approved Stage 6. The plan and tasks 1 to 4 (Jest and Supertest configuration, the database guard and fixtures, and the authentication, HTTP-safeguard, application, workflow and deadline suites) were carried out in an earlier session in which Code-Zero ran on the Codex provider. The continuity record available to this log does not identify who wrote the plan. That session stopped at a CodeZero usage limit reported in the transcript. Code-Zero powered by Claude (Sonnet 5.5 displayed) then continued from the coverage review and completed the independent database cleanup check, the documentation, the evidence and the staging checks. The developer executed every test run.
+
+### What was built
+
+- `server/jest.config.js` and the helpers `environment.js`, `database.js` and `fixtures.js`.
+- Seven suites with 27 tests: isolation, authentication, HTTP safeguards, rate limits, applications, workflow and deadlines.
+- The `test` and `test:coverage` scripts and two development dependencies, `jest` and `supertest`. All 109 existing lockfile entries are unchanged and the 325 added packages are development-only.
+- No production source file was changed.
+
+### Engineering decisions
+
+- A guard refuses to write unless the mode is `test` and the live connection is exactly `cue_test` on `127.0.0.1:27017`. Fresh synthetic secrets are generated per run and `.env` is never read.
+- Cleanup deletes by the owner ids of each run's users and is verified through a second connection. Read-only `cue` counts are compared before and after.
+- Concurrency tests assert invariants and do not assume every writer succeeds. Retry exhaustion is simulated and labelled as simulated.
+- No coverage threshold was set, and no test was added only to raise a percentage.
+
+### Verification outcomes
+
+| Verification | Result |
+|---|---|
+| Full suite, run by the developer | 7/7 suites and 27/27 tests, five successful runs |
+| Two of those runs with `--detectOpenHandles` | Normal exit, no open handles reported |
+| Statements, branches, functions and lines | 81.98 %, 75.69 %, 94.11 % and 81.98 % |
+| Independent read-only check by CodeZero | `cue_test` and `cue` hold 0 users and 0 applications, with no synthetic leftovers or orphans |
+
+CodeZero read the coverage summary independently and confirmed the figures. The V8 line and statement totals equal each file's physical line count, so the percentages include blank and comment lines and are indicative only.
+
+### Limitations
+
+- Not asserted by the permanent suite: `GET /api/health`, the unknown-route 404, process startup and shutdown, the database wrapper and the environment-failure paths (these were checked earlier only by temporary scripts and manually).
+- Backend only. Atlas, TLS, a reverse proxy, real HTTPS and browsers are untested, and simulated failures cannot prove database atomicity.
+- The suite is serial and shares `cue_test`. An external write to `cue` during a run can fail the count comparison.
+- The original Stage 6 request and the earlier session's own reports were not available to this continuation, and they are not reconstructed.
+
+Evidence: [Activity 07 — Automated Backend Testing](ai-evidence/activity-07-automated-testing.md) and the [test report](TEST_REPORT.md).
