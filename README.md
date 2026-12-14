@@ -12,7 +12,7 @@ Cue aims to provide a centralized workspace for managing the recruitment journey
 
 ## Project Status
 
-**Stages 9 and 10** — Single-origin hosting is implemented and verified locally: the owner's backend suite, fresh production build and two production smoke runs passed. Deployment has not happened. Live Render HTTPS, reverse-proxy behavior and Atlas connectivity are unverified. See the [Render guide](docs/DEPLOYMENT.md) and [current checks](docs/TEST_REPORT.md#stages-9-and-10).
+**Deployment:** Cue is deployed to [Render (Singapore)](https://cue-epc6.onrender.com) from the `main` branch on the free tier, using MongoDB Atlas in Mumbai. Render confirmed deploy `dep-dcfnkdvf3r2c739gi3c0` **live** on 14 December 2026; startup logs showed `MongoDB connected`, `MongoDB indexes ready`, and `Cue API running`. The frontend production build succeeded. **Browser-based end-to-end acceptance and HTTPS response checks remain pending**; see the [Render guide](docs/DEPLOYMENT.md) and [local testing results](docs/TEST_REPORT.md#stages-9-and-10).
 
 The React and Express foundations, centralized error handling, environment validation, MongoDB integration, the User and Application data models and the backend authentication API (registration, login, logout, current user, CSRF protection and rate limiting) are implemented and verified as described below.
 
