@@ -1,6 +1,6 @@
 # Cue — Product Gallery
 
-The images for this gallery are provided by the developer from the deployed Cue application and the actual VS Code CodeZero extension. They should be uploaded into this folder under the exact filenames below. **The screenshot ZIP is prepared outside GitHub; the image assets are not yet committed.** Until then, embedded images below may be broken.
+The seven images below were captured by the developer from the deployed Cue application and the actual VS Code CodeZero extension. **All seven PNG files have been uploaded to this folder and verified through the GitHub repository directory listing.**
 
 ## Product experience
 
