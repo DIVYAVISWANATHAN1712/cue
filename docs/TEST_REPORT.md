@@ -219,4 +219,4 @@ The first attempt failed because the required environment variables had not been
 
 **Still not independently verified:** actual HTTP response headers (including HSTS/CSP), same-origin CSRF/authentication behavior under automated browser testing, multiple-client reverse-proxy rate-limit isolation, complete mobile/device coverage, accessibility keyboard audit and graceful shutdown while requests are active. Informal owner approval does not establish those properties.
 
-Production service URL: https://cue-epc6.onrender.com. See [DEPLOYMENT.md](DEPLOYMENT.md) and [SUBMISSION.md](SUBMISSION.md). Screenshots are planned, not yet provided: [SCREENSHOTS.md](SCREENSHOTS.md).
+Production service URL: https://cue-epc6.onrender.com. See [DEPLOYMENT.md](DEPLOYMENT.md) and [SUBMISSION.md](SUBMISSION.md). **Seven developer-captured screenshots are now committed:** [product and CodeZero gallery](screenshots/README.md). The screenshots do not replace formal browser automation.
