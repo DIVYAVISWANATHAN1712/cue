@@ -4,6 +4,18 @@
 
 A full-stack placement and internship application tracker designed to help students organize opportunities, monitor recruitment progress and manage important deadlines.
 
+## Live Demo & Reviewer Guide
+
+- **Live website:** [Open Cue](https://cue-epc6.onrender.com) — free Render hosting in Singapore; the first visit after inactivity may cold-start.
+- **Submission overview, architecture and verified outcomes:** [docs/SUBMISSION.md](docs/SUBMISSION.md)
+- **Screenshot checklist (including real CodeZero extension evidence):** [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)
+- **CodeZero / Code0 AI-assisted development log:** [docs/CODE0_USAGE.md](docs/CODE0_USAGE.md)
+- **Engineering testing and known limits:** [docs/TEST_REPORT.md](docs/TEST_REPORT.md)
+- **Production deployment details:** [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
+- **Design and frontend guidance:** [docs/DESIGN.md](docs/DESIGN.md)
+
+**Visual evidence:** Screenshots will be added by the developer after capture. No screenshots are claimed to have been uploaded yet. The developer reported the deployed application working in the browser; formal automated end-to-end browser verification remains separate.
+
 ## Problem Statement
 
 Students frequently apply to multiple companies while managing assessments, interviews and academic commitments. Tracking these applications across spreadsheets, emails and different platforms can become difficult.
@@ -12,7 +24,7 @@ Cue aims to provide a centralized workspace for managing the recruitment journey
 
 ## Project Status
 
-**Deployment:** Cue is deployed to [Render (Singapore)](https://cue-epc6.onrender.com) from the `main` branch on the free tier, using MongoDB Atlas in Mumbai. Render confirmed deploy `dep-dcfnkdvf3r2c739gi3c0` **live** on 14 December 2026; startup logs showed `MongoDB connected`, `MongoDB indexes ready`, and `Cue API running`. The frontend production build succeeded. **Browser-based end-to-end acceptance and HTTPS response checks remain pending**; see the [Render guide](docs/DEPLOYMENT.md) and [local testing results](docs/TEST_REPORT.md#stages-9-and-10).
+**Deployment:** Cue is deployed to [Render (Singapore)](https://cue-epc6.onrender.com) from the `main` branch on the free tier, using MongoDB Atlas in Mumbai. Render confirmed deploy `dep-dcfnkdvf3r2c739gi3c0` **live** on 14 December 2026; startup logs showed `MongoDB connected`, `MongoDB indexes ready`, and `Cue API running`. The frontend production build succeeded. **The developer has reported the live application working in a browser. Formal automated browser acceptance and a detailed HTTPS response-header audit remain pending**; see the [Render guide](docs/DEPLOYMENT.md) and [local testing results](docs/TEST_REPORT.md#stages-9-and-10).
 
 The React and Express foundations, centralized error handling, environment validation, MongoDB integration, the User and Application data models and the backend authentication API (registration, login, logout, current user, CSRF protection and rate limiting) are implemented and verified as described below.
 
