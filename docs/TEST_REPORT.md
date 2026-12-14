@@ -198,3 +198,25 @@ The smoke runner imports the production Express app from a directory guarded aga
 ### Manual browser checklist
 
 The owner approved the earlier Stages 7–8 client. Browser automation was unavailable for this pass. On the rebuilt service, check mobile and desktop navigation, direct refresh, keyboard focus and dialogs, form errors, login persistence, switching accounts between tabs, timeout and logout. Check empty states, duplicate submits, search, paging, board moves, stage corrections, notes, local deadline display and dashboard updates. Inspect CSP violations and asset caching in developer tools. Use only synthetic accounts.
+
+
+## Production deployment verification — 14 December 2026 (post-local test addendum)
+
+This section supersedes only the previously outstanding **deployment-related facts**, not the historical observations or local test results above.
+
+| Verification | Observed outcome | Evidence type |
+|---|---|---|
+| Render Linux installation and Vite production build | Passed with Node.js 22.24.0 from `.node-version` | Render build log |
+| MongoDB Atlas production connection | `MongoDB connected.` | Render runtime log |
+| MongoDB indexes | `MongoDB indexes ready.` | Render runtime log |
+| Backend startup | `Cue API running on http://localhost:10000` | Render runtime log |
+| Web deployment | `dep-dcfnkdvf3r2c739gi3c0` reached `live` | Render deploy API |
+| Public endpoint | Render assigned `https://cue-epc6.onrender.com` | Render service metadata |
+| Manual browser check | Developer reported the deployed app working | Owner feedback, not a written per-case test matrix |
+| Atlas network policy | Added only `74.220.52.0/24` and `74.220.60.0/24` for Singapore egress | Atlas access-list inspection |
+
+The first attempt failed because the required environment variables had not been populated at the time it started. The second built successfully but could not initially reach Atlas because the Render outbound CIDR blocks were not in Atlas's allowed network list. After those two ranges were added, the third deploy reached `live` and logged a successful database connection and index initialization. The failures are retained here as troubleshooting evidence, not counted as passing tests.
+
+**Still not independently verified:** actual HTTP response headers (including HSTS/CSP), same-origin CSRF/authentication behavior under automated browser testing, multiple-client reverse-proxy rate-limit isolation, complete mobile/device coverage, accessibility keyboard audit and graceful shutdown while requests are active. Informal owner approval does not establish those properties.
+
+Production service URL: https://cue-epc6.onrender.com. See [DEPLOYMENT.md](DEPLOYMENT.md) and [SUBMISSION.md](SUBMISSION.md). Screenshots are planned, not yet provided: [SCREENSHOTS.md](SCREENSHOTS.md).
