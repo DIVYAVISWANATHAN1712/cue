@@ -13,7 +13,7 @@ Capture these from the **real** local or live application, preferably the deploy
 | `05-application-detail.png` | One application detail | Recorded progress, stage history and round notes |
 | `06-mobile.png` | Browser responsive/device mode at roughly 390px width | Narrow-screen layout; label this a **responsive preview** if it is not a physical-device test |
 | `07-codezero-activity.png` | CodeZero VS Code interface showing an actual relevant activity | Genuine use of the AI code-assistance tool |
-| `08-codezero-verification.png` | CodeZero review, prompts, edits or testing evidence visible within VS Code | Human-supervised prompt → code/review → verification workflow |
+| `08-codezero-git-history.png` | Actual CodeZero Git Tree view alongside Cue Express source | Inspectable commit history and code context; not a screenshot of a completed test |
 
 Use concise, readable crops with no irrelevant desktop background; do not crop away errors if documenting a failed check. A screenshot of passing tests should correspond to the exact executed command and outcome.
 
@@ -27,7 +27,7 @@ Use concise, readable crops with no irrelevant desktop background; do not crop a
 
 ## Markdown embed examples
 
-After the corresponding image actually exists, add the Markdown line to the README or a gallery:
+A ready-to-use [project screenshot gallery](screenshots/README.md) now exists. It will display the images once they have actually been uploaded to the exact file paths. After the corresponding image actually exists, you can also add the Markdown line to the main README:
 
 ```md
 ![Cue dashboard showing real sample data](docs/screenshots/02-dashboard.png)
@@ -54,3 +54,9 @@ A short screen recording can show registering a disposable account, adding an ap
 ## What remains unverified
 
 A responsive browser preview is not proof of physical-device compatibility; a successful manual walkthrough is not equivalent to automated end-to-end browser regression testing. Report the checks actually performed.
+
+## 14 December 2026 supplied screenshot set
+
+Seven screenshots were shared in the conversation and assembled into a ZIP with these mapped filenames: `01-login.png`, `02-dashboard.png`, `03-application-list.png`, `04-pipeline-board.png`, `05-application-detail.png`, `07-codezero-activity.png`, `08-codezero-git-history.png`. The screenshot ZIP is not automatically a GitHub commit; its contents must be extracted and uploaded to `docs/screenshots/` before the gallery images resolve.
+
+The detail screenshot shows the notes editor with zero notes; do not caption it as proof that a note was saved. The Git Tree screenshot shows commit history rather than test execution; use the text test report for test evidence. The CodeZero interface screenshot includes a user-local Windows path; consider cropping or masking it before making that particular image public.
