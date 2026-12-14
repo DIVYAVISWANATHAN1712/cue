@@ -36,7 +36,9 @@ const startForceExitTimer = () =>
 // listening fails.
 const listen = () =>
   new Promise((resolve, reject) => {
-    const httpServer = app.listen(env.port);
+    const httpServer = env.isProduction
+      ? app.listen(env.port, "0.0.0.0")
+      : app.listen(env.port);
 
     httpServer.once("error", reject);
     httpServer.once("listening", () => {

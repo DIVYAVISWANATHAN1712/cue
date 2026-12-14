@@ -36,7 +36,15 @@ export function createClient(send = axios.create({ baseURL: '/api', timeout: 150
 
   function refresh() {
     const version = generation
-    pending ??= get('/auth/csrf').then(data => {
+    const expected = owner
+    token = undefined
+    pending ??= get('/auth/csrf').then(async data => {
+      // A failed identity check must leave no usable token for the next write.
+      if (version !== generation) return
+      if (expected && (await get('/auth/me')).user.id !== expected) {
+        if (version === generation) expire()
+        throw new Error('Session changed. Please sign in again.')
+      }
       if (version === generation) token = data.csrfToken
     }).finally(() => {
       if (version === generation) pending = undefined
@@ -57,10 +65,6 @@ export function createClient(send = axios.create({ baseURL: '/api', timeout: 150
     } catch (error) {
       if (version !== generation || error.status !== 403 || error.code !== 'CSRF_TOKEN_INVALID') throw error
       await refresh()
-      if (owner && (await get('/auth/me')).user.id !== owner) {
-        if (version === generation) expire()
-        throw changed()
-      }
       return submit()
     }
   }

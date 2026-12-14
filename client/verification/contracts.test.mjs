@@ -92,3 +92,23 @@ test('query is allowlisted and local deadline instants round trip', () => {
   assert.equal(deadlineValue(''), null)
   assert.throws(() => deadlineValue('2005-01-01T12:00'))
 })
+
+test('a failed identity check cannot authorize a later submission', async () => {
+  let writes = 0
+  let checks = 0
+  const client = createClient(async config => {
+    if (config.url === '/auth/csrf') return ok({ csrfToken: 'fresh' })
+    if (config.url === '/auth/me') {
+      checks++
+      throw new Error('offline')
+    }
+    writes++
+    if (writes === 1) reject(403, 'CSRF_TOKEN_INVALID')
+    return ok({})
+  })
+  client.session({ id: 'one' }, 'old')
+  await assert.rejects(client.write('post', '/applications'))
+  await assert.rejects(client.write('post', '/applications'))
+  assert.equal(writes, 1)
+  assert.equal(checks, 2)
+})

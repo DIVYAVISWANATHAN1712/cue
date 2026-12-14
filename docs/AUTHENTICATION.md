@@ -146,7 +146,9 @@ A "failed" attempt is any response with status 400 or above, such as a wrong pas
 
 **Limitations.** The counters are in-memory: they are per process, are lost on restart and are not shared between instances. That is acceptable for this single-process assessment project but not for a scaled deployment, which would need a shared store.
 
-**Production proxy requirement.** Express `trust proxy` is intentionally **not** enabled, so `X-Forwarded-For` is never trusted and cannot be used to evade a limit. Behind a reverse proxy this means every client appears to come from the proxy's address and shares one set of limits. Before deploying behind a proxy, set `trust proxy` to the exact number of trusted proxy hops (never `true`), then confirm that the address seen by the API is the real client address.
+**Production proxy requirement.** Express keeps trust proxy false. The socket peer determines each IP bucket. Behind Render, separate users may share a bucket. Verify all network paths and forwarded header sanitization before configuring a bounded trust policy. Never trust arbitrary forwarded headers. See [deployment gates](DEPLOYMENT.md).
+
+After a CSRF refusal the client discards the stale token and coalesces refreshes. For an authenticated session it verifies the user before publishing the replacement token. A failed account check leaves subsequent writes without a usable token until verification succeeds. Only the explicit 403 CSRF_TOKEN_INVALID refusal allows one replay.
 
 ## 9. Passwords
 
@@ -181,7 +183,7 @@ Test mode (`NODE_ENV=test`) never reads `.env`; tests must supply their own synt
 ## 11. Known limitations
 
 - No server-side revocation: a stolen JWT works until it expires (section 7).
-- The rate limiter is in-memory and single-process, and `trust proxy` must be configured for production (section 8).
+- The rate limiter is in-memory and single-process. Confirm client attribution on the live proxy chain before public release.
 - Registration reveals whether an email is registered (section 9).
 - `SameSite=Strict` cookies require the same-origin proxy described in section 4.
 - Requests with neither `Origin` nor `Referer` are rejected; non-browser clients must send `Origin`.

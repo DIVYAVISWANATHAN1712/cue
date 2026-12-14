@@ -12,7 +12,7 @@ Cue aims to provide a centralized workspace for managing the recruitment journey
 
 ## Project Status
 
-**Stages 7 and 8** — React integration complete. The owner verified the production build and approved the design in a manual browser review.
+**Stages 9 and 10** — Single-origin hosting is implemented and verified locally: the owner's backend suite, fresh production build and two production smoke runs passed. Deployment has not happened. Live Render HTTPS, reverse-proxy behavior and Atlas connectivity are unverified. See the [Render guide](docs/DEPLOYMENT.md) and [current checks](docs/TEST_REPORT.md#stages-9-and-10).
 
 The React and Express foundations, centralized error handling, environment validation, MongoDB integration, the User and Application data models and the backend authentication API (registration, login, logout, current user, CSRF protection and rate limiting) are implemented and verified as described below.
 
@@ -179,7 +179,7 @@ See the [design guide](docs/DESIGN.md) and [frontend evidence](docs/ai-evidence/
 
 ### Production
 
-Production is intended to use MongoDB Atlas. Credentials and secrets must be supplied securely through environment variables. A production `mongodb://` string must enable TLS, and `mongodb+srv://` implies TLS. Behind a reverse proxy, Express `trust proxy` must be configured with the exact number of trusted proxy hops before deployment (see [docs/AUTHENTICATION.md](docs/AUTHENTICATION.md)).
+Production uses one Express service for the React build and API. Supply validated configuration through the hosting environment. MongoDB requires TLS in production. Keep proxy trust off until the actual [proxy chain](docs/AUTHENTICATION.md) is verified.
 
 ### Automated Tests
 
@@ -369,7 +369,25 @@ Stage 6 added a permanent automated backend suite. It is smaller than the earlie
 | Function coverage | 94.11 % |
 | Independent read-only check of `cue_test` and `cue` after the runs | 0 synthetic users, 0 leftover applications, 0 orphans |
 
-The percentages come from the V8 provider, count blank and comment lines, and are indicative only. No coverage threshold is enforced. The runs were executed by the developer, and the independent database check was executed by CodeZero. The suite covers the backend only: process startup, the database wrapper, `GET /api/health`, the unknown-route 404 and the environment-failure paths are not asserted by it. Simulated failures and retry exhaustion cannot prove database atomicity. See [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
+These are the Stage 6 figures. The run after the Stages 9 and 10 changes is below. The percentages come from the V8 provider, count blank and comment lines, and are indicative only. No coverage threshold is enforced. The runs were executed by the developer, and the independent database check was executed by CodeZero. The suite covers the backend only: process startup, the database wrapper, `GET /api/health`, the unknown-route 404 and the environment-failure paths are not asserted by it. Simulated failures and retry exhaustion cannot prove database atomicity. See [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
+
+### Stages 9 and 10 Verification
+
+Executed by the owner on 14 December 2026 with Node 22.16.0 and local MongoDB. CodeZero recorded the results and did not rerun them.
+
+| Verification | Result |
+|---|---|
+| Backend Jest suite | 7 suites and 27 tests passed (16.217 s). The run with coverage also passed (15.682 s) |
+| Jest coverage | Statements 80.88 %, branches 75.30 %, functions 91.95 %, lines 80.88 % |
+| Fresh client production build | Vite 8.4.2, 4,650 modules, 1.58 s. JavaScript 379.14 KB (gzip 120.85 KB), CSS 22.67 KB (gzip 6.13 KB) |
+| Production smoke harness (`server/verification/production-smoke.mjs`) | Two consecutive runs, 116 checks passed in each, synthetic cleanup independently verified |
+| Dependency audits | Frontend: 0 vulnerabilities, full and production only. Backend production only: 0. Backend full: 18 moderate, all in the Jest development dependency chain (`glob`, `minimatch`) |
+
+The Jest coverage and the smoke harness are separate evidence. Coverage measures what the 27 Jest tests execute in test mode and fell slightly because the new production-only server code is not exercised by Jest. The smoke harness runs the production configuration outside Jest, against the fresh bundle and the `cue_test` database with synthetic credentials, and reports a count of passed checks, not a coverage percentage.
+
+The 18 backend audit findings are a known maintenance limitation. They are in development tooling that the documented Render build omits, and the forced fix would change the Jest version, so the tested versions were kept and no forced upgrade was run.
+
+Not verified: live Render HTTPS, reverse-proxy behavior, MongoDB Atlas connectivity and the full Render build command on Linux with the pinned Node 22.24.0. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) and [docs/TEST_REPORT.md](docs/TEST_REPORT.md#stages-9-and-10).
 
 ## Current Limitations
 
@@ -377,12 +395,13 @@ The percentages come from the V8 provider, count blank and comment lines, and ar
 - Real HTTPS, reverse-proxy behavior and real IPv6 sockets have not been tested.
 - The owner’s manual browser review did not establish automated browser coverage or exhaustive keyboard and device testing.
 - Logout does not revoke a stolen JWT. It stays valid until it expires (at most 24 hours).
-- Rate limiting is in-memory and single-process, and `trust proxy` must be configured for production.
+- Rate limiting is process-local. Proxy peers can share limits until client address handling is verified.
+- The full backend dependency audit reports 18 moderate findings in the Jest development chain (`glob` and `minimatch`). They are development-only, and the forced fix that would change the Jest version was deliberately not applied.
 - Registration reveals whether an email is already registered.
 - Startup checks cannot prove that a secret is random, so secrets must be created with the documented command.
 - Signal delivery to a live backend has not been tested. Graceful shutdown was verified against a stubbed database module.
 - The health endpoint does not check database readiness.
-- Array size limits for notes and stage history are enforced on save only. Atomic updates must be limited in the service layer, which has not been implemented.
+- Notes and stage history are limited to 100 entries each. Stage 2 enforced this on save only. Since Stages 4 and 5 the application service also enforces it atomically in the update itself: a note or stage-history push matches only while fewer than 100 entries exist, and a full list returns HTTP 409 (`NOTES_LIMIT_REACHED` or `HISTORY_LIMIT_REACHED`). The Stage 6 suite exercises both caps with concurrent writers against local MongoDB. Writes that bypass the service layer are not covered by that check, and the behavior has not been verified on Atlas.
 - The backend listens on all network interfaces. Its binding should be reviewed before production deployment.
 - The local MongoDB service is for loopback-only development.
 - The permanent test suite covers the backend only. It does not assert the health endpoint, the unknown-route 404, process startup or the environment-failure paths, and it has not been run against Atlas, over HTTPS or in a browser.
@@ -413,6 +432,7 @@ Detailed activity records, decisions and limitations are available in the [CodeZ
 - [x] Dashboard, application list and board implementation
 - [x] Frontend integration with existing API
 - [x] Production build and owner browser review
+- [x] Single-origin production hosting and local production smoke verification (Stages 9 and 10)
 - [ ] Deployment and final documentation
 
 ## Developer

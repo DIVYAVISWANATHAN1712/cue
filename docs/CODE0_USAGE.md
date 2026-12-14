@@ -248,7 +248,7 @@ These planned controls are not represented as completed features.
 - The Jest and Supertest runs were executed by the developer and recorded by CodeZero. They are described in docs/TEST_REPORT.md.
 - Some startup error checks were simulated.
 - Real application-generated 5xx cache behaviour was not directly tested.
-- Database integration is recorded in Activity 04 (Section 12) and authentication in Activity 05 (Section 13). Browser authentication integration remains pending.
+- Database integration is recorded in Activity 04 (Section 12) and authentication in Activity 05 (Section 13). Browser authentication integration was still pending when Activity 05 was recorded. The frontend of Stages 7 and 8 (Section 16) later added it, and the HTTP integration testing and the owner's manual browser review are recorded there and in Section 17. Formal browser acceptance testing and live deployment verification remain outstanding (see the verification status in Section 17).
 - Developer-supplied 4xx messages and codes must never contain upstream sensitive information.
 - Restricted diagnostic logging requires maintenance as the application grows.
 - The current verification does not establish that the application is free from all security vulnerabilities.
@@ -274,6 +274,8 @@ Future activities will be recorded only after they are actually performed.
 - [Activity 05 — Authentication and Security](ai-evidence/activity-05-authentication.md) (with preserved prompts and reports in [ai-evidence/transcripts](ai-evidence/transcripts/))
 - [Activity 06 — Application Management and Dashboard](ai-evidence/activity-06-application-management.md)
 - [Activity 07 — Automated Backend Testing](ai-evidence/activity-07-automated-testing.md) and the [test report](TEST_REPORT.md)
+- [Activity 08 — Frontend](ai-evidence/activity-08-frontend.md)
+- [Activity 09 — Integration and Production Readiness](ai-evidence/activity-09-production-readiness.md) and the [deployment guide](DEPLOYMENT.md)
 
 The evidence documents contain actual review material and structured summaries of AI-assisted activities.
 
@@ -425,6 +427,8 @@ The developer reported generating the secrets locally with the documented PowerS
 - Format checks cannot prove that a secret is random.
 - The project is not represented as fully secure or production-ready.
 
+Status update, 14 December 2026: the list above is the record as of Stage 3 and is left as written. The browser authentication limitation was addressed afterwards by the Stages 7 and 8 frontend (Section 16, commit b54e317). What that did and did not establish is in the verification status in Section 17.
+
 Evidence: [Activity 05 — Authentication and Security](ai-evidence/activity-05-authentication.md)
 
 ## 14. Activity 06 — Application management and dashboard
@@ -488,3 +492,51 @@ The owner manually reviewed the application in a browser, reported that it worke
 Code-Zero verified the corrected import, reran ESLint and passed all five Node contract tests. The earlier 18 HTTP integration checks included synthetic cleanup. See [Activity 08](ai-evidence/activity-08-frontend.md) and [design decisions](DESIGN.md).
 
 Stage 6 attribution clarification from the restored conversation history: Code-Zero using Codex submitted the approved testing plan. The developer ran the five full suites. Code-Zero using Claude completed the later review and staging record. See the dated addendum to Activity 07.
+
+## 17. Activity 09 — Integration and production readiness
+
+### Objective and attribution
+
+Prepare Cue for single-origin hosting on Render without changing the approved interface, the existing behaviour or the production database safeguards. The developer approved one eight-task work item. Code-Zero powered by Codex implemented it. The developer then ran the checks that the Windows execution helper had blocked, and Code-Zero powered by Claude (Sonnet 5.5 displayed) recorded those results, finalized the documentation and ran the repository hygiene checks.
+
+### What was built
+
+- A fix for a confirmed CSRF refresh race: after a CSRF refusal, a failed account check no longer leaves a usable token for the next write. A permanent contract test covers it.
+- Same-origin Express hosting of the Vite build, with structured JSON 404s for API misses, 404s for missing assets, startup validation of the bundle, production-only security headers and asset caching.
+- A pinned Node runtime (`.node-version`, 22.24.0), `docs/DEPLOYMENT.md` and a stand-alone production smoke harness. The production database validator was not changed.
+
+### Verification outcomes
+
+Executed by the developer on 14 December 2026 and recorded here, not rerun by CodeZero:
+
+| Verification | Result |
+|---|---|
+| Backend Jest suite | 7/7 suites, 27/27 tests (16.217 s). Coverage run 15.682 s |
+| Jest coverage | Statements 80.88 %, branches 75.30 %, functions 91.95 %, lines 80.88 % |
+| Fresh client production build | Vite 8.4.2, 4,650 modules, 1.58 s. JavaScript 379.14 KB (gzip 120.85 KB), CSS 22.67 KB (gzip 6.13 KB) |
+| Production smoke harness | Two consecutive runs, 116 checks each, synthetic cleanup independently verified |
+| Dependency audits | Frontend 0 and backend production-only 0. Backend full: 18 moderate in the Jest development chain (`glob`, `minimatch`) |
+
+CodeZero confirmed the coverage totals against the coverage summary file and the bundle sizes against the files in `client/dist`. The Jest coverage and the smoke harness are different evidence: coverage measures what the 27 Jest tests execute in test mode, while the smoke harness runs the production configuration outside Jest and reports passed checks, not a percentage. The coverage fell from the Stage 6 figures because the new production-only code is not exercised by Jest.
+
+### Decisions recorded
+
+- The tested dependency versions are retained. The forced `npm audit` remediation would change the Jest version, so it was not run. The findings are documented as a known maintenance limitation.
+- The Render build command was accidentally entered in Windows PowerShell, which rejected the `&&` separators before any step ran. That is a shell compatibility issue, not a build failure. The Linux command is preserved unchanged in the deployment guide.
+
+### Limitations
+
+Live Render HTTPS, reverse-proxy behaviour and Atlas connectivity are outstanding and are not claimed as verified, nor is the full Render build command on Linux with Node 22.24.0. No browser automation was performed. No Git push, deployment or Atlas access occurred. The developer's earlier browser feedback applies to Stages 7–8.
+
+### Verification status: completed and outstanding
+
+| Item | Status | What the record shows |
+|---|---|---|
+| HTTP integration testing | Completed | 18 Vite-proxy-to-Express checks with synthetic cleanup, run by Code-Zero (Activities 08 and 09). The production smoke harness, 116 checks in two consecutive runs by the developer on 14 December 2026, against the fresh bundle in the production configuration over loopback and `cue_test` |
+| Owner manual browser review | Completed for the Stages 7–8 client | The developer reported that the application worked correctly and approved the visual design (Section 16). No browser review of the Stages 9–10 changes (the Express-served build, production headers and corrected CSRF handling) is recorded |
+| Formal browser acceptance testing | Outstanding | The manual checklist in the [test report](TEST_REPORT.md#manual-browser-checklist) has not been executed and recorded. No browser automation, and no exhaustive keyboard or device testing |
+| Live deployment verification | Outstanding | Live Render HTTPS, reverse-proxy behaviour, Atlas connectivity and the full Render build command on Linux with Node 22.24.0 |
+
+The HTTP checks use scripted requests, not a browser, and a loopback server is not the deployed service. Completed items are not evidence for the outstanding ones.
+
+Evidence: [Activity 09](ai-evidence/activity-09-production-readiness.md), the [test report](TEST_REPORT.md#stages-9-and-10) and the [deployment guide](DEPLOYMENT.md).

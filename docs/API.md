@@ -103,3 +103,7 @@ Example error `{"success":false,"error":{"code":"NOT_FOUND","message":"Applicati
 MongoDB commits a stage and its history entry together. Conditional updates check the observed stage and available capacity. Heavy contention can exhaust retries. Other fields can be overwritten by later edits. Note pushes enforce capacity in the update filter.
 
 Search scans an owner's records. Projection removes embedded bodies before sorting. Sorting and dashboard aggregation can consume more memory as an account grows, even with page and alert limits. For larger accounts measure query plans and consider a compound userId, createdAt, _id index, disk use for eligible sorts or account limits. MongoDB facet memory limits still apply.
+
+## Production routing
+
+GET /api/health reports process liveness. Production serves the built UI from the same origin. API routes and their JSON 404 handler take precedence over the UI. API responses use no-store. HTML revalidates, and fingerprinted build assets under /assets can be cached for one year. Only known client routes receive the React shell. Missing assets receive a 404.

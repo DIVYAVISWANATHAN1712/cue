@@ -7,6 +7,7 @@ import env from "./config/env.js";
 
 
 import { csrfProtection } from "./middleware/csrf.js";
+import { mountFrontend } from "./middleware/frontend.js";
 import notFound from "./middleware/notFound.js";
 import errorHandler from "./middleware/errorHandler.js";
 import authRoutes from "./routes/authRoutes.js";
@@ -19,7 +20,21 @@ const app = express();
 app.disable("x-powered-by");
 
 // Configure security-related HTTP headers
-app.use(helmet());
+// Only accept the socket address until the deployment proxy chain is verified.
+app.set("trust proxy", false);
+const productionHeaders = {
+  contentSecurityPolicy: {
+    directives: {
+      scriptSrc: ["'self'"],
+      styleSrc: ["'self'"],
+      fontSrc: ["'self'"],
+      connectSrc: ["'self'"],
+      frameAncestors: ["'none'"],
+      objectSrc: ["'none'"],
+    },
+  },
+};
+app.use(helmet(env.isProduction ? productionHeaders : {}));
 
 // Allow requests from the configured frontend origin
 app.use(
@@ -60,6 +75,10 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/applications", applicationRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+
+// Keep API misses out of the React router, including in production.
+app.use("/api", notFound);
+if (env.isProduction) mountFrontend(app);
 
 // Handle unknown routes
 app.use(notFound);
