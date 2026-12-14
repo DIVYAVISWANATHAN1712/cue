@@ -429,9 +429,19 @@ The project has not been assessed as fully secure or production-ready.
 
 Cue follows a controlled AI-assisted engineering workflow involving architecture analysis, security reviews, scoped implementation, developer approval and independent verification.
 
-CodeZero contributes to implementation and technical reviews. ChatGPT assists with planning, technical guidance and evaluation.
+CodeZero (Code0 VS Code Extension) was used for actual codebase reviews and implementation activities. ChatGPT assisted planning, technical guidance and evaluation. The developer reviewed changes and separately executed the recorded local verification commands.
 
-Detailed activity records, decisions and limitations are available in the [CodeZero Usage Documentation](docs/CODE0_USAGE.md).
+### Five specific Code0 activities
+
+| Code0 activity | How it helped | What was independently verified and the outcome |
+|---|---|---|
+| 1. Architecture and security review | Inspected the React/Express foundation and highlighted error handling, environment configuration and same-origin auth design | Malformed JSON exposed an HTML error response before the correction; subsequent manual HTTP regression checks confirmed controlled JSON errors. |
+| 2. MongoDB data integration | Helped implement connection lifecycle, indexed User/Application models and safe database configuration | 22 live local MongoDB checks passed, including indexes and synthetic-record cleanup. |
+| 3. Authentication and CSRF review | Supported bcrypt/JWT cookie sessions, input validation, Origin checks and signed double-submit CSRF | 278 implementation assertions passed twice and 18 read-only backend acceptance checks passed; simulated cases were separately identified. |
+| 4. Application workflows and dashboard | Assisted implementation of owner-scoped CRUD, recruitment stage history, notes, deadlines, filtering and dashboard summaries | Two runs of the Stage 4–5 verification script passed 342 checks each; later permanent tests cover core cases. |
+| 5. Automated testing and production readiness | Helped structure Jest/Supertest suites, production serving and the regression checklist | The developer executed 27 passing Jest tests, two successful 116-check production smoke runs and a Vite production build; Render later verified the Linux build and Atlas connection. |
+
+Code0's contribution, the developer's decisions and verification, and later cloud configuration are distinguished in the evidence. See the [full CodeZero usage log](docs/CODE0_USAGE.md), [activity evidence](docs/ai-evidence/), [actual Code0 screenshots](docs/screenshots/README.md) and [test report](docs/TEST_REPORT.md).
 
 ## Development Roadmap
 
@@ -450,7 +460,7 @@ Detailed activity records, decisions and limitations are available in the [CodeZ
 - [x] Frontend integration with existing API
 - [x] Production build and owner browser review
 - [x] Single-origin production hosting and local production smoke verification (Stages 9 and 10)
-- [ ] Deployment and final documentation
+- [x] Live Render deployment, public repository and final documentation
 
 ## Developer
 
