@@ -8,7 +8,8 @@ A full-stack placement and internship application tracker designed to help stude
 
 - **Live website:** [Open Cue](https://cue-epc6.onrender.com) — free Render hosting in Singapore; the first visit after inactivity may cold-start.
 - **Submission overview, architecture and verified outcomes:** [docs/SUBMISSION.md](docs/SUBMISSION.md)
-- **Screenshot checklist (including real CodeZero extension evidence):** [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)
+- **Product screenshots and CodeZero gallery (images to be uploaded):** [docs/screenshots/README.md](docs/screenshots/README.md)
+- **Screenshot checklist:** [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)
 - **CodeZero / Code0 AI-assisted development log:** [docs/CODE0_USAGE.md](docs/CODE0_USAGE.md)
 - **Engineering testing and known limits:** [docs/TEST_REPORT.md](docs/TEST_REPORT.md)
 - **Production deployment details:** [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
