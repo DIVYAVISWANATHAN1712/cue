@@ -1,6 +1,6 @@
 # Cue — Screenshot Evidence Checklist
 
-Capture these from the **real** local or live application, preferably the deployed site https://cue-epc6.onrender.com. Use only sample companies and a dedicated test account. Do not fabricate UI screenshots or place credentials in the repository.
+**Status (14 December 2026):** Seven genuine desktop screenshots were uploaded to [`docs/screenshots/`](screenshots/README.md) and verified against the GitHub directory listing. The optional mobile preview (`06-mobile.png`) has not been supplied. The remaining instructions are for future screenshot updates. Use only sample companies and a dedicated test account; do not fabricate evidence or commit credentials.
 
 ## Recommended screenshot set
 
@@ -27,7 +27,7 @@ Use concise, readable crops with no irrelevant desktop background; do not crop a
 
 ## Markdown embed examples
 
-A ready-to-use [project screenshot gallery](screenshots/README.md) now exists. It will display the images once they have actually been uploaded to the exact file paths. After the corresponding image actually exists, you can also add the Markdown line to the main README:
+The [project screenshot gallery](screenshots/README.md) now includes all seven uploaded images. After the corresponding image actually exists, you can also add the Markdown line to the main README:
 
 ```md
 ![Cue dashboard showing real sample data](docs/screenshots/02-dashboard.png)
@@ -37,7 +37,7 @@ A ready-to-use [project screenshot gallery](screenshots/README.md) now exists. I
 ![CodeZero extension showing documented implementation activity](docs/screenshots/07-codezero-activity.png)
 ```
 
-**Do not insert these embeds before the image files are committed.** Broken links are worse than a clean screenshot checklist.
+These seven image files are committed; additional image embeds should only reference files that really exist.
 
 ## CodeZero evidence notes
 
@@ -57,6 +57,6 @@ A responsive browser preview is not proof of physical-device compatibility; a su
 
 ## 14 December 2026 supplied screenshot set
 
-Seven screenshots were shared in the conversation and assembled into a ZIP with these mapped filenames: `01-login.png`, `02-dashboard.png`, `03-application-list.png`, `04-pipeline-board.png`, `05-application-detail.png`, `07-codezero-activity.png`, `08-codezero-git-history.png`. The screenshot ZIP is not automatically a GitHub commit; its contents must be extracted and uploaded to `docs/screenshots/` before the gallery images resolve.
+Seven screenshots were shared in the conversation and assembled into a ZIP with these mapped filenames: `01-login.png`, `02-dashboard.png`, `03-application-list.png`, `04-pipeline-board.png`, `05-application-detail.png`, `07-codezero-activity.png`, `08-codezero-git-history.png`. All seven files have since been uploaded into `docs/screenshots/`; the gallery now references those committed PNG assets.
 
 The detail screenshot shows the notes editor with zero notes; do not caption it as proof that a note was saved. The Git Tree screenshot shows commit history rather than test execution; use the text test report for test evidence. The CodeZero interface screenshot includes a user-local Windows path; consider cropping or masking it before making that particular image public.
