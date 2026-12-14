@@ -431,17 +431,26 @@ Cue follows a controlled AI-assisted engineering workflow involving architecture
 
 CodeZero (Code0 VS Code Extension) was used for actual codebase reviews and implementation activities. ChatGPT assisted planning, technical guidance and evaluation. The developer reviewed changes and separately executed the recorded local verification commands.
 
-### Five specific Code0 activities
+### Ten documented ways Code0 helped develop Cue
 
-| Code0 activity | How it helped | What was independently verified and the outcome |
-|---|---|---|
-| 1. Architecture and security review | Inspected the React/Express foundation and highlighted error handling, environment configuration and same-origin auth design | Malformed JSON exposed an HTML error response before the correction; subsequent manual HTTP regression checks confirmed controlled JSON errors. |
-| 2. MongoDB data integration | Helped implement connection lifecycle, indexed User/Application models and safe database configuration | 22 live local MongoDB checks passed, including indexes and synthetic-record cleanup. |
-| 3. Authentication and CSRF review | Supported bcrypt/JWT cookie sessions, input validation, Origin checks and signed double-submit CSRF | 278 implementation assertions passed twice and 18 read-only backend acceptance checks passed; simulated cases were separately identified. |
-| 4. Application workflows and dashboard | Assisted implementation of owner-scoped CRUD, recruitment stage history, notes, deadlines, filtering and dashboard summaries | Two runs of the Stage 4–5 verification script passed 342 checks each; later permanent tests cover core cases. |
-| 5. Automated testing and production readiness | Helped structure Jest/Supertest suites, production serving and the regression checklist | The developer executed 27 passing Jest tests, two successful 116-check production smoke runs and a Vite production build; Render later verified the Linux build and Atlas connection. |
+The five core activities requested by Frigga Cloud are shown first; five additional genuine contributions follow. Each entry links to its [full evidence and independent verification](docs/CODE0_CONTRIBUTIONS.md). Activities are split by engineering task even when they belong to the same CodeZero work session.
 
-Code0's contribution, the developer's decisions and verification, and later cloud configuration are distinguished in the evidence. See the [full CodeZero usage log](docs/CODE0_USAGE.md), [activity evidence](docs/ai-evidence/), [actual Code0 screenshots](docs/screenshots/README.md) and [test report](docs/TEST_REPORT.md).
+| # | Development task | Code0 contribution | Developer verification / outcome |
+|---|---|---|---|
+| **1** | Architecture and security review | Reviewed React/Express structure, error handling and deployment risks | Developer reproduced an error-response leak and confirmed corrected JSON error behavior. |
+| **2** | MongoDB connection and schemas | Helped implement connection lifecycle, User/Application models and indexes | 22 real local MongoDB checks passed, with synthetic cleanup. |
+| **3** | Authentication and CSRF | Implemented/reviewed registration, JWT cookies, bcrypt, rate limits and CSRF | 278 implementation assertions twice and 18 backend acceptance checks passed; simulation limitations recorded. |
+| **4** | Application CRUD and authorization | Helped develop validated, user-scoped CRUD, notes and protected API routes | Stage 4–5 verification passed 342 checks in two runs. |
+| **5** | Automated backend testing | Helped build Jest/Supertest test structure, fixtures and isolation safeguards | Developer ran 27 tests successfully in seven suites and checked database cleanup. |
+| 6 | API error-handling implementation | Proposed and implemented scoped startup/error-middleware corrections | Developer reviewed security refinements and HTTP 200/400/404/413 behavior. |
+| 7 | Deadline and recruitment-stage logic | Helped add correct stage history, concurrency guards, deadline filters and dashboard aggregation | Stage 4–5 verification covered deadlines and atomic stage/notes behavior. |
+| 8 | Frontend React workspace | Built the auth flow, dashboard, application list, board and detail views against the API | Frontend contracts/integration checks passed; developer fixed a font import and verified a successful build. |
+| 9 | Integration debugging and regression | Reviewed client/API integration, CSRF identity handling, proxy behavior and regression checks | 18 local HTTP integration checks and six contract checks passed; browser automation was not claimed. |
+| 10 | Production readiness and verification | Helped implement single-origin serving, security headers, deployment guide and production smoke harness | Developer executed 116 passing smoke checks twice; Render later confirmed Linux build and Atlas startup separately. |
+
+**AI attribution:** Code0 operated in VS Code with Claude and Codex providers during different stages. The developer approved technical decisions and separately executed recorded tests. ChatGPT also assisted planning and cloud deployment; the Render/Atlas account configuration was not a Code0 action.
+
+**Evidence:** [Ten explained contributions](docs/CODE0_CONTRIBUTIONS.md) · [Original CodeZero activity log](docs/CODE0_USAGE.md) · [Activity records/transcripts](docs/ai-evidence/) · [Code0 screenshots](docs/screenshots/README.md) · [Testing and limitations](docs/TEST_REPORT.md).
 
 ## Development Roadmap
 
