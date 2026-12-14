@@ -1,6 +1,6 @@
 # Cue on Render
 
-Preparation only. No deployment or Atlas connection has been verified. Complete the release gates below before making the service public. Results of the local checks are in [Local verification status](#local-verification-status).
+**Production deployment verified on 14 December 2026.** The free Render web service is [live at https://cue-epc6.onrender.com](https://cue-epc6.onrender.com), backed by MongoDB Atlas in AWS Mumbai. The Linux production build completed on Node 22.24.0, MongoDB connected and indexes initialized. Informal owner browser review reported the application working; formal browser automation, reverse-proxy client identity and complete HTTPS-header verification remain outstanding. Results of local checks appear in [Local verification status](#local-verification-status).
 
 ## Single Web Service
 
@@ -14,7 +14,7 @@ npm ci --prefix server --omit=dev && npm ci --prefix client --include=dev && npm
 
 Enter this in Render's build command field. Render runs it in a Linux shell, where `&&` stops the chain at the first failing step. It is not a Windows PowerShell command: Windows PowerShell 5.1 rejects the `&&` separators before running any step. That happened when the command was entered locally by accident. It was a shell compatibility issue, not a build failure, and the command is unchanged.
 
-Do not run it in the local working directories. `npm ci` deletes and reinstalls `node_modules`, and `--omit=dev` on the server would remove Jest. To check the client build locally, run `npm.cmd run build --prefix client` from the repository root in PowerShell. To run the whole sequence, use a POSIX shell in a fresh clone. The sequence has not been run as a whole anywhere yet.
+Do not run it in the local working directories. `npm ci` deletes and reinstalls `node_modules`, and `--omit=dev` on the server would remove Jest. To check the client build locally, run `npm.cmd run build --prefix client` from the repository root in PowerShell. To run the whole sequence, use a POSIX shell in a fresh clone. The complete sequence subsequently passed on the actual Render Linux build on 14 December 2026; the PowerShell warning still applies to local Windows execution.
 
 Start command
 
@@ -24,7 +24,7 @@ npm start --prefix server
 
 The client install explicitly includes Vite, Tailwind and the React plugin under production npm defaults. Both directories contain lockfiles. The server start script runs src/server.js. Install commands were reviewed against the manifests without running a clean install over the local working directories.
 
-The root .node-version pins [Node 22.24.0](https://nodejs.org/en/download/archive/v22.24.0) from the [22 LTS line](https://nodejs.org/en/about/previous-releases). Local checks used 22.16.0. Verify the selected runtime in the build log, removing conflicting [Render version overrides](https://render.com/docs/node-version). No separate static site, CORS proxy or rewrite is required.
+The root .node-version pins [Node 22.24.0](https://nodejs.org/en/download/archive/v22.24.0) from the [22 LTS line](https://nodejs.org/en/about/previous-releases). Local checks used 22.16.0. Verify the selected runtime in the build log, removing conflicting [Render version overrides](https://render.com/docs/node-version). The deployed Render build log confirmed Node 22.24.0 from `.node-version`. No separate static site, CORS proxy or rewrite is required.
 
 ## Environment checklist
 
@@ -64,4 +64,10 @@ The Jest coverage figures and the smoke checks are separate evidence: the smoke 
 
 **Known maintenance limitation.** The 18 backend findings are in development tooling, which the build command above omits (`--omit=dev`). The forced remediation changes the Jest version, so the tested versions were kept and no forced upgrade was run. The advisories are GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g, GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4. Re-audit on the pinned runtime before release.
 
-**Still outstanding, not verified:** live Render HTTPS, reverse-proxy behaviour and MongoDB Atlas connectivity, plus the full Render build command on Linux with Node 22.24.0. None of these may be described as verified until they have been exercised on the real service.
+**Production update (14 December 2026):** Render deploy `dep-dcfnkdvf3r2c739gi3c0` from commit `b3aecb180c6f0fdaac1d7bf4dc0f724400fdace6` reached **live**. The complete documented Linux build command succeeded, using Node 22.24.0; runtime logs reported `MongoDB connected.`, `MongoDB indexes ready.` and `Cue API running on http://localhost:10000`. That confirms production Atlas connectivity, user credentials and index bootstrap at startup. Render serves the app at `https://cue-epc6.onrender.com`; TLS and individual HTTP response headers have not been independently audited. The owner subsequently reported the live application working in a browser, without a recorded formal test matrix. Reverse-proxy rate-limit identity, HTTPS cookie behavior, end-to-end automated browser coverage and graceful shutdown under traffic remain outstanding.
+
+**Atlas network access:** project Cue permits only its two pre-existing hotspot /32 entries plus the Render Singapore outbound ranges `74.220.52.0/24` and `74.220.60.0/24`; `0.0.0.0/0` was not added. A separate `cue_render` database account was provisioned for deployment with `readWrite` on the `cue` database only. Credentials live in Render environment variables and are not committed. The older `cue_app` account remains, but is not required by this deployment.
+
+**Operational limits:** Auto-deploy is disabled deliberately; future GitHub pushes (including documentation-only commits) do not automatically redeploy. The free instance may spin down when idle. Render’s HTTP health-check path is not configured via the connected service management interface; application `GET /api/health` remains available. Do not confuse Render’s public inbound `0.0.0.0/0` service allowlist (normal for a public website) with the restricted **Atlas database** IP access list.
+
+See [reviewer submission](SUBMISSION.md), [screenshot guide](SCREENSHOTS.md) and [CodeZero usage](CODE0_USAGE.md).
