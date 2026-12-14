@@ -540,3 +540,24 @@ Live Render HTTPS, reverse-proxy behaviour and Atlas connectivity are outstandin
 The HTTP checks use scripted requests, not a browser, and a loopback server is not the deployed service. Completed items are not evidence for the outstanding ones.
 
 Evidence: [Activity 09](ai-evidence/activity-09-production-readiness.md), the [test report](TEST_REPORT.md#stages-9-and-10) and the [deployment guide](DEPLOYMENT.md).
+
+
+## 18. Production deployment and final evidence handoff (14 December 2026)
+
+This addendum records a deployment milestone that happened **after** the CodeZero development activities above. It does not alter or retroactively credit the VS Code extension with cloud configuration work.
+
+| Item | Actual evidence |
+|---|---|
+| Git source | `DIVYAVISWANATHAN1712/cue`, main, deployment commit `b3aecb180c6f0fdaac1d7bf4dc0f724400fdace6` |
+| Render | Free Node.js web service `cue` in Singapore; live URL https://cue-epc6.onrender.com |
+| Linux build | Completed successfully with Node 22.24.0, server production dependencies and compiled React client |
+| Atlas | Cluster `cue-cluster` in AWS Mumbai; dedicated deployment database account scoped to `readWrite` on `cue` |
+| Deployment logs | `MongoDB connected.`, `MongoDB indexes ready.`, `Cue API running on http://localhost:10000` |
+| Terminal deploy status | `dep-dcfnkdvf3r2c739gi3c0` = `live` |
+| Browser feedback | The developer reported the production application working; no exhaustive or automated browser run is claimed |
+
+**Who did what:** CodeZero provided the logged VS Code architecture, implementation, review and verification activities detailed in Sections 3–17 and in [the activity files](ai-evidence/). The developer made product decisions, reviewed code and executed the recorded local tests. ChatGPT subsequently assisted with GitHub documentation, Render configuration and Atlas network setup using authorized service connections. This distinction preserves evidence attribution.
+
+**What is still pending:** CodeZero interface screenshots will be captured from genuine VS Code history by the developer. The [screenshot checklist](SCREENSHOTS.md) describes what to capture, privacy safeguards and suggested file names; **no images are asserted to exist yet**. Formal browser automation, reverse-proxy rate-limit testing and a complete production HTTP security-header review are not represented by the confirmed deployment logs.
+
+For reviewer-friendly context see [SUBMISSION.md](SUBMISSION.md), the [production guide](DEPLOYMENT.md), and [TEST_REPORT.md](TEST_REPORT.md).
