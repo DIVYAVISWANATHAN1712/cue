@@ -476,3 +476,15 @@ CodeZero read the coverage summary independently and confirmed the figures. The 
 - The original Stage 6 request and the earlier session's own reports were not available to this continuation, and they are not reconstructed.
 
 Evidence: [Activity 07 — Automated Backend Testing](ai-evidence/activity-07-automated-testing.md) and the [test report](TEST_REPORT.md).
+
+## 16. Activity 08 — Cue frontend, Stages 7 and 8
+
+The developer approved the Quiet Premium specification, created the directories and installed dependencies manually. Code-Zero powered by Codex checked the packages and implemented the Vite proxy, React routes, in-memory CSRF handling, authentication screens, dashboard, list, board, editing, stage history and notes. The written design lock governed the local SVG, typography and color choices. No reference image was available for direct comparison.
+
+The Windows helper failed before the agent’s build started. The owner’s first manual build failed because `@fontsource-variable/inter/latin.css` did not resolve. The owner changed `client/src/index.css` to import `@fontsource-variable/inter`. Vite 8.4.2 then built 4,650 modules in 1.22 s and emitted Inter and Instrument Serif assets. JavaScript was 379.07 KB (120.84 KB gzip) and CSS was 22.67 KB (6.13 KB gzip).
+
+The owner manually reviewed the application in a browser, reported that it worked correctly and was satisfied with the visual design. No automated browser testing was performed.
+
+Code-Zero verified the corrected import, reran ESLint and passed all five Node contract tests. The earlier 18 HTTP integration checks included synthetic cleanup. See [Activity 08](ai-evidence/activity-08-frontend.md) and [design decisions](DESIGN.md).
+
+Stage 6 attribution clarification from the restored conversation history: Code-Zero using Codex submitted the approved testing plan. The developer ran the five full suites. Code-Zero using Claude completed the later review and staging record. See the dated addendum to Activity 07.

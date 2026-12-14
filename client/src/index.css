@@ -1,111 +1,84 @@
+﻿@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource/instrument-serif/latin-400.css';
+@import '@fontsource/instrument-serif/latin-400-italic.css';
+
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --color-background: #F7F7F2;
+  --color-surface: #FFFFFF;
+  --color-primary: #263E32;
+  --color-primary-hover: #344F40;
+  --color-ocean-blue: #0071E3;
+  --color-indigo-violet: #4F46E5;
+  --color-lavender: #F0EDFF;
+  --color-sage: #DCE4D9;
+  --color-sage-tint: #EDF1EA;
+  --color-progress-green: #52745D;
+  --color-stone: #EEEADF;
+  --color-midnight: #1D1D1F;
+  --color-text: #252B25;
+  --color-text-secondary: #60685D;
+  --color-text-muted: #747D6E;
+  --color-border: #E1E4DD;
+  --color-sidebar: #F0F1EB;
+  --color-progress-inactive: #DDE1D9;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  --status-applied-bg: #E7F0FC;
+  --status-applied-text: #0059B5;
+  --status-assessment-bg: #F0EDFF;
+  --status-assessment-text: #4F46E5;
+  --status-interview-bg: #F5ECD9;
+  --status-interview-text: #886329;
+  --status-offer-bg: #DCEBDD;
+  --status-offer-text: #326044;
+  --status-rejected-bg: #F3E2DF;
+  --status-rejected-text: #A0544C;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
+  --font-interface: 'Inter Variable', Inter, system-ui, sans-serif;
+  --font-editorial: 'Instrument Serif', Georgia, serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  color: var(--color-text);
+  background: var(--color-background);
+  font-family: var(--font-interface);
+  line-height: 1.5;
   font-synthesis: none;
-  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+}
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, p { margin: 0; }
+body { min-height: 100dvh; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button, select { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .65; }
+a { color: var(--color-ocean-blue); text-underline-offset: 3px; }
+a:hover { text-decoration: underline; }
+img, svg { max-width: 100%; }
+:focus-visible {
+  outline: 3px solid var(--color-ocean-blue);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+/* Stronger foreground for small links on ivory. */
+a { color: var(--status-applied-text); text-decoration-color: var(--color-ocean-blue); }
+:root {
+  --ink-link: var(--status-applied-text);
+  --ink-rejected-small: #954A43;
 }
-
-body {
-  margin: 0;
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
-
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
-}
+.panel a:not(.button, .record, .deadline-line), .auth form a { color: var(--color-ocean-blue); }
+.panel.distribution a { color: var(--color-text); }

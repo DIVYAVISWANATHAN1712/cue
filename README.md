@@ -12,11 +12,11 @@ Cue aims to provide a centralized workspace for managing the recruitment journey
 
 ## Project Status
 
-Under active development — **Stage 6 (permanent automated backend tests) complete.**
+**Stages 7 and 8** — React integration complete. The owner verified the production build and approved the design in a manual browser review.
 
 The React and Express foundations, centralized error handling, environment validation, MongoDB integration, the User and Application data models and the backend authentication API (registration, login, logout, current user, CSRF protection and rate limiting) are implemented and verified as described below.
 
-The backend supports per-user application tracking, round notes, deadline alerts and dashboard statistics, and has a permanent Jest and Supertest suite (27 tests) that runs against the isolated `cue_test` database. The frontend is not yet connected, and the suite does not cover it.
+The backend supports per-user application tracking, round notes, deadline alerts and dashboard statistics, and has a permanent Jest and Supertest suite (27 tests) that runs against the isolated `cue_test` database. Separate frontend checks cover API contracts and the local proxy.
 
 ## Features
 
@@ -37,24 +37,25 @@ The backend supports per-user application tracking, round notes, deadline alerts
 - Dashboard statistics and paginated results.
 - Permanent automated backend tests (Jest and Supertest).
 
-### Planned
+### Implemented client
 
-- Responsive and accessible dashboard.
-- Frontend authentication screens.
+- Registration, login, restored sessions and logout.
+- Dashboard with deadlines and stage distribution, filtered list and paginated pipeline.
+- Create, edit and delete applications, record transitions and manage round notes.
 
 ## Technology Stack
 
 | Layer | Technology |
 |---|---|
 | Frontend | React, Vite, JavaScript |
-| Styling | Tailwind CSS (planned) |
+| Styling | Tailwind CSS 4 and CSS tokens |
 | Backend | Node.js, Express |
 | Database | MongoDB — local Community Server for development, MongoDB Atlas for production |
 | ODM | Mongoose |
 | Authentication | bcrypt, JSON Web Tokens (HS256) in HTTP-only cookies |
 | Security | Signed double-submit CSRF tokens, express-rate-limit, Helmet |
 | Validation | Zod |
-| Testing | Jest 30 and Supertest 7 (backend); frontend tests planned |
+| Testing | Jest and Supertest for Express, Node tests and HTTP smoke checks for the client |
 | Version Control | Git, GitHub |
 | AI Development Tools | CodeZero, ChatGPT |
 
@@ -159,7 +160,9 @@ Open a separate terminal from the project root:
 
 Frontend URL: http://localhost:5173
 
-The frontend currently contains the initial React and Vite scaffold. It is not yet connected to the authentication API.
+Run the backend locally on port 5000 with the client origin set to http://localhost:5173. Open that exact origin so the Vite proxy preserves the allowed Origin and HTTP-only cookies. Start at /register or /login. Production hosting will require same-origin /api routing and a fallback for client routes.
+
+See the [design guide](docs/DESIGN.md) and [frontend evidence](docs/ai-evidence/activity-08-frontend.md).
 
 ## Environment Configuration
 
@@ -297,7 +300,14 @@ With Node 22, installed server dependencies and MongoDB on 127.0.0.1 port 27017,
 
 Two successful runs each passed 342 checks. Concurrent outcomes can change the assertion count. Exact deadline boundaries use fixed-time MongoDB filters. Retry exhaustion uses simulated misses. See [API limits and consistency](docs/API.md#errors-and-consistency).
 
-The frontend ESLint checks and production build have passed.
+Frontend lint and all five contract tests passed after the font correction. The owner’s first manual build failed because `@fontsource-variable/inter/latin.css` did not resolve. The owner changed `client/src/index.css` to import `@fontsource-variable/inter`. Vite 8.4.2 then built 4,650 modules in 1.22 s and emitted Inter and Instrument Serif assets. JavaScript was 379.07 KB (120.84 KB gzip) and CSS was 22.67 KB (6.13 KB gzip).
+
+Run these from the repository root with both sets of dependencies installed and MongoDB listening on local port 27017. The integration script creates temporary listeners, uses synthetic credentials and removes its own cue_test records.
+
+```powershell
+node --test client/verification/contracts.test.mjs
+node client/verification/integration.mjs
+```
 
 From the client directory:
 
@@ -365,7 +375,7 @@ The percentages come from the V8 provider, count blank and comment lines, and ar
 
 - MongoDB Atlas production connectivity, TLS and authentication have not been verified.
 - Real HTTPS, reverse-proxy behavior and real IPv6 sockets have not been tested.
-- Browser authentication has not been tested because the frontend is not yet integrated.
+- The owner’s manual browser review did not establish automated browser coverage or exhaustive keyboard and device testing.
 - Logout does not revoke a stolen JWT. It stays valid until it expires (at most 24 hours).
 - Rate limiting is in-memory and single-process, and `trust proxy` must be configured for production.
 - Registration reveals whether an email is already registered.
@@ -400,8 +410,9 @@ Detailed activity records, decisions and limitations are available in the [CodeZ
 - [x] Deadline tracking and stage history
 - [x] Dashboard API
 - [x] Automated backend testing (Stage 6)
-- [ ] Responsive dashboard interface
-- [ ] Full-stack integration (including frontend authentication)
+- [x] Dashboard, application list and board implementation
+- [x] Frontend integration with existing API
+- [x] Production build and owner browser review
 - [ ] Deployment and final documentation
 
 ## Developer

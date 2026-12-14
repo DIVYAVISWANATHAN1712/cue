@@ -78,3 +78,11 @@ Full coverage of the application service, dashboard service, validators, cookies
 - The developer approved the plan and ran every test.
 - CodeZero did not commit or push and weakened no sandbox restriction. It did not read `server/.env`.
 - The developer reviews the staged change and decides whether to commit.
+
+## Follow-up from the restored history, 14 December 2026
+
+The initial record describes the information available at handoff. The restored history shows Code-Zero using Codex submitted the Stage 6 plan. The developer's request began “# Cue — Stage 6: Permanent Automated Backend Testing” and specified Jest, Supertest and isolated local MongoDB. This is an excerpt and summary. The original resume transcript and pre-staging draft remain historical records.
+
+The developer reported five successful full runs (7 suites, 27 tests). The first three took 18.186, 25.844 and 16.819 seconds. Flag forwarding was unclear on the third. Only the two direct Jest invocations, at 29.510 and 17.188 seconds, confirm explicit handle diagnostics. Both exited normally without unexpected handles. The native ESM warning was non-blocking. Reported transitive glob warnings remain for the Stage 10 dependency audit.
+
+The continuation with Claude reported independent counts of zero users and applications in both local databases and completion of staged checks. The next verified checkout was 1b53e43. No new Stage 6 run was made for this addendum.
