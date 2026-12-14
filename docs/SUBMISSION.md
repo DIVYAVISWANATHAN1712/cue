@@ -70,6 +70,7 @@ Production serves the compiled React client and the API on the same origin. This
 
 CodeZero (the VS Code AI extension) was used during actual development for architecture and security review, controlled implementation, debugging, frontend work, test planning and regression verification. The developer reviewed its proposals, rejected or refined some decisions, independently executed key tests and recorded evidence. The AI tools do not replace ownership of engineering decisions.
 
+- [Ten specific Code0 development contributions, outcomes and human verification](CODE0_CONTRIBUTIONS.md)
 - [Full CodeZero activity log](CODE0_USAGE.md)
 - [Activity evidence and transcripts](ai-evidence/)
 - [Screenshot capture and upload instructions](SCREENSHOTS.md)
