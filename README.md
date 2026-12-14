@@ -2,20 +2,24 @@
 
 **Know your next move.**
 
+![Cue dashboard showing the deployed application overview](docs/screenshots/02-dashboard.png)
+
+[Live demo](https://cue-epc6.onrender.com) · [Product gallery](docs/screenshots/README.md) · [CodeZero activity log](docs/CODE0_USAGE.md)
+
 A full-stack placement and internship application tracker designed to help students organize opportunities, monitor recruitment progress and manage important deadlines.
 
 ## Live Demo & Reviewer Guide
 
 - **Live website:** [Open Cue](https://cue-epc6.onrender.com) — free Render hosting in Singapore; the first visit after inactivity may cold-start.
 - **Submission overview, architecture and verified outcomes:** [docs/SUBMISSION.md](docs/SUBMISSION.md)
-- **Product screenshots and CodeZero gallery (images to be uploaded):** [docs/screenshots/README.md](docs/screenshots/README.md)
+- **Product screenshots and CodeZero gallery:** [docs/screenshots/README.md](docs/screenshots/README.md)
 - **Screenshot checklist:** [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)
 - **CodeZero / Code0 AI-assisted development log:** [docs/CODE0_USAGE.md](docs/CODE0_USAGE.md)
 - **Engineering testing and known limits:** [docs/TEST_REPORT.md](docs/TEST_REPORT.md)
 - **Production deployment details:** [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
 - **Design and frontend guidance:** [docs/DESIGN.md](docs/DESIGN.md)
 
-**Visual evidence:** Screenshots will be added by the developer after capture. No screenshots are claimed to have been uploaded yet. The developer reported the deployed application working in the browser; formal automated end-to-end browser verification remains separate.
+**Visual evidence:** Seven developer-captured screenshots are committed under [`docs/screenshots/`](docs/screenshots/README.md), including the live dashboard and two CodeZero views. The developer reported the deployed application working in the browser; formal automated end-to-end browser verification remains separate.
 
 ## Problem Statement
 
@@ -400,11 +404,11 @@ The Jest coverage and the smoke harness are separate evidence. Coverage measures
 
 The 18 backend audit findings are a known maintenance limitation. They are in development tooling that the documented Render build omits, and the forced fix would change the Jest version, so the tested versions were kept and no forced upgrade was run.
 
-Not verified: live Render HTTPS, reverse-proxy behavior, MongoDB Atlas connectivity and the full Render build command on Linux with the pinned Node 22.24.0. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) and [docs/TEST_REPORT.md](docs/TEST_REPORT.md#stages-9-and-10).
+This paragraph originally recorded pre-deployment limitations. The full Render Linux build with Node 22.24.0, Atlas connectivity, index initialization and live deploy were subsequently confirmed on 14 December 2026. Live HTTP response-header and reverse-proxy identity audits remain outstanding. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) and [docs/TEST_REPORT.md](docs/TEST_REPORT.md#production-deployment-verification--14-december-2026-post-local-test-addendum).
 
 ## Current Limitations
 
-- MongoDB Atlas production connectivity, TLS and authentication have not been verified.
+- MongoDB Atlas production connectivity and index bootstrap were subsequently verified by Render startup logs on 14 December 2026. A separate audit of TLS certificate validation has not been recorded.
 - Real HTTPS, reverse-proxy behavior and real IPv6 sockets have not been tested.
 - The owner’s manual browser review did not establish automated browser coverage or exhaustive keyboard and device testing.
 - Logout does not revoke a stolen JWT. It stays valid until it expires (at most 24 hours).
