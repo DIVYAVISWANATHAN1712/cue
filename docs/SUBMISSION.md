@@ -7,7 +7,7 @@
 **Deployment date:** 14 December 2026  
 **Target role:** Software Developer Intern
 
-This page is an index for a reviewer. Actual screenshots must be captured from the deployed application and added by the developer; none are represented as already uploaded.
+This page is an index for a reviewer. **Seven developer-captured screenshots are committed to the [product and CodeZero gallery](screenshots/README.md)**, including the live login, dashboard, list, board and detail pages and two genuine VS Code/CodeZero views.
 
 ## What the application solves
 
@@ -97,8 +97,8 @@ The deployed free Render service may cold-start after inactivity; allow it to wa
 - [x] Render service deployed on the free plan.
 - [x] Atlas production database connected.
 - [x] Deployment and CodeZero documentation linked.
-- [ ] Capture and commit genuine screenshots following [SCREENSHOTS.md](SCREENSHOTS.md).
-- [ ] Confirm reviewer can access the GitHub repository (currently private unless visibility is changed).
+- [x] Capture and commit genuine screenshots following [SCREENSHOTS.md](SCREENSHOTS.md).
+- [x] Confirm reviewer can access the GitHub repository (verified public on 14 December 2026).
 - [ ] Verify the final submission email address against the assessment instructions.
 - [ ] Send the GitHub and live links before the assessment deadline.
 
